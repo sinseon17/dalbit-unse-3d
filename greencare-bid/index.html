@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>그린케어 입찰 관리</title>
+  <meta name="description" content="그린케어위생관리 나라장터·코리아비드 입찰 공고와 개찰 결과를 한곳에서 관리하는 입찰 보드" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="그린케어입찰" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --gray: #64748b;
+      --gray-soft: #f1f5f9;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-2: #1e293b;
+        --ink: #f1f5f9;
+        --ink-2: #cbd5e1;
+        --muted: #94a3b8;
+        --line: #283548;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.16);
+        --green: #34d399;
+        --green-soft: rgba(52, 211, 153, 0.16);
+        --amber: #fbbf24;
+        --amber-soft: rgba(251, 191, 36, 0.16);
+        --red: #f87171;
+        --red-soft: rgba(248, 113, 113, 0.16);
+        --gray: #94a3b8;
+        --gray-soft: rgba(148, 163, 184, 0.14);
+        --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      line-height: 1.45;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f294a 0%, #174378 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      opacity: 0.88;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .certs {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cert-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    /* Quick Prompt Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quick-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      margin: -6px 0 12px;
+      line-height: 1.4;
+    }
+
+    .action-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      text-decoration: none;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      line-height: 1.35;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .action-link:active {
+      transform: scale(0.98);
+    }
+
+    .action-link.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* Summary Grid */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Filter Tabs + Add */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      min-width: 0;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .add-btn {
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Bid List */
+    .bid-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 760px) {
+      .bid-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .bid-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bid-card.urgent {
+      border-left: 4px solid var(--amber);
+    }
+
+    .bid-card.submitted {
+      border-left: 4px solid var(--green);
+    }
+
+    .bid-card.cancelled {
+      opacity: 0.7;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-planned { background: var(--amber-soft); color: var(--amber); }
+    .badge-submitted { background: var(--accent-soft); color: var(--accent); }
+    .badge-won { background: var(--green-soft); color: var(--green); }
+    .badge-result { background: var(--gray-soft); color: var(--gray); }
+    .badge-cancelled { background: var(--red-soft); color: var(--red); }
+
+    .bid-no {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bid-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .bid-org {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .price-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .price-val {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .price-val.highlight {
+      color: var(--accent);
+    }
+
+    .dates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .date-item strong {
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .memo-box {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px dashed var(--line);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-sm.primary {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .modal-btns button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: var(--gray-soft);
+      color: var(--ink);
+    }
+
+    .btn-save {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed var(--line);
+    }
+
+    /* App install */
+    .install-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .install-btn:active {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .install-btn[hidden] {
+      display: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 14px);
+      max-width: calc(100vw - 32px);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 200;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .footer-note {
+      margin: 18px 0 8px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <div class="brand-eyebrow">나라장터 · 코리아비드 입찰 보드</div>
+          <h1 class="brand-title">🏛️ 그린케어위생관리 입찰 관리</h1>
+        </div>
+        <button class="install-btn" id="installBtn" type="button" hidden>📲 앱 설치</button>
+      </div>
+      <div class="brand-meta">
+        <span>대표 김효정</span>
+        <span class="mono">724-71-00770</span>
+        <span>경북 포항시 북구</span>
+      </div>
+      <div class="certs">
+        <span class="cert-pill">건물위생관리업(1162)</span>
+        <span class="cert-pill">건물(시설)관리용역(1260)</span>
+        <span class="cert-pill">중소기업 · 소상공인 · 여성기업</span>
+      </div>
+    </header>
+
+    <section class="quick-actions">
+      <button class="action-link primary" type="button" data-prompt="그린케어 입찰 관리 앱에서 코리아비드 내서류함 최신 공고와 추천금액을 확인해서 업데이트해 주세요.">🔍 코리아비드 새 공고 확인</button>
+      <button class="action-link" type="button" data-prompt="그린케어 입찰 관리 앱에 있는 입찰 예정 공고를 나라장터에서 준비해 주세요.">🏛️ 예정 공고 입찰 준비</button>
+      <button class="action-link" type="button" data-prompt="그린케어 입찰 관리 앱에 있는 공고들의 개찰 결과를 확인해서 업데이트해 주세요.">📊 개찰 결과 확인 요청</button>
+    </section>
+
+    <p class="quick-hint">버튼을 누르면 요청 문구가 복사돼요. 피클 채팅창에 붙여넣으면 바로 진행해요.</p>
+
+    <section class="stats">
+      <div class="stat-box">
+        <div class="stat-num mono" id="stat-planned">0</div>
+        <div class="stat-label">입찰 예정</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num mono" id="stat-submitted">0</div>
+        <div class="stat-label">투찰 완료 · 대기</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num mono" id="stat-done">0</div>
+        <div class="stat-label">개찰 완료</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-filter="all">전체</button>
+        <button class="tab-btn" data-filter="planned">입찰 예정</button>
+        <button class="tab-btn" data-filter="submitted">투찰 완료</button>
+        <button class="tab-btn" data-filter="result">개찰 결과</button>
+      </div>
+      <button class="add-btn" id="openAddModal">+ 공고 추가</button>
+    </div>
+
+    <main class="bid-list" id="bidList"></main>
+
+    <p class="footer-note">
+      버튼을 누르면 요청 문구가 복사돼요 · 피클 앱에 붙여넣어 쓰세요<br />
+      입력한 내용은 이 폰에만 저장돼요
+    </p>
+  </div>
+
+  <!-- Edit / Add Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2 id="modalTitle">공고 정보 수정</h2>
+      <input type="hidden" id="editId" />
+      <div class="field">
+        <label>공고명</label>
+        <input type="text" id="fTitle" placeholder="예: 2027년 ○○청사 청소용역" />
+      </div>
+      <div class="field">
+        <label>공고번호</label>
+        <input type="text" id="fNo" class="mono" placeholder="예: R26BK01856515-000" />
+      </div>
+      <div class="field">
+        <label>발주/수요기관</label>
+        <input type="text" id="fOrg" placeholder="예: 조달청 / 국립해양과학관" />
+      </div>
+      <div class="field">
+        <label>진행 상태</label>
+        <select id="fStatus">
+          <option value="planned">입찰 예정</option>
+          <option value="submitted">투찰 완료 (개찰 대기)</option>
+          <option value="won">낙찰 / 선정</option>
+          <option value="result">개찰 완료 (미선정)</option>
+          <option value="cancelled">공고 취소</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>기초금액</label>
+        <input type="text" id="fBasePrice" class="mono" placeholder="예: 215,400,000원" />
+      </div>
+      <div class="field">
+        <label>추천/투찰금액</label>
+        <input type="text" id="fBidPrice" class="mono" placeholder="예: 193,331,600원" />
+      </div>
+      <div class="field">
+        <label>투찰마감일시</label>
+        <input type="text" id="fDeadline" class="mono" placeholder="예: 2026-12-15 11:00" />
+      </div>
+      <div class="field">
+        <label>개찰일시</label>
+        <input type="text" id="fOpenDate" class="mono" placeholder="예: 2026-12-16 15:00" />
+      </div>
+      <div class="field">
+        <label>결과 · 메모</label>
+        <textarea id="fMemo" rows="3" placeholder="개찰 순위, 사정율, 특이사항 등을 적어 두세요."></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="closeModal">닫기</button>
+        <button class="btn-save" id="saveModal">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_BIDS = [
+      {
+        id: 'R26BK01856515',
+        no: 'R26BK01856515-000',
+        title: '2027년도 국립울진해양과학관 환경미화 용역',
+        org: '조달청 대구지방조달청 · 국립해양과학관',
+        status: 'submitted',
+        basePrice: '215,400,000원',
+        bidPrice: '193,331,600원',
+        regDeadline: '2026-12-08 18:00',
+        deadline: '2026-12-09 10:00',
+        openDate: '2026-12-09 11:00',
+        submittedAt: '2026-12-08 14:38:23',
+        memo: '카카오뱅크 간편전자서명 제출 완료 (89.754% · 사정율 99.733%). 내일(12/9) 11:05 개찰결과 자동 확인 예약됨.'
+      },
+      {
+        id: 'RFQ2026120069',
+        no: '제RFQ2026120069호',
+        title: '(재공고) 2027년 청소작업 용역',
+        org: '포항산업과학연구원 (대구/경북)',
+        status: 'planned',
+        basePrice: '미정(견적)',
+        bidPrice: '추천금액 대기',
+        regDeadline: '2026-12-15 10:00',
+        deadline: '2026-12-15 10:00',
+        openDate: '2026-12-22 10:00',
+        submittedAt: '',
+        memo: '현장설명회 필수(현설필) · 코리아비드 내서류함 대기 공고'
+      },
+      {
+        id: 'R26BK01884776',
+        no: 'R26BK01884776-000',
+        title: '2027년 안동시육아종합지원센터 청소용역',
+        org: '안동시육아종합지원센터 (경북 안동시)',
+        status: 'planned',
+        basePrice: '미정',
+        bidPrice: '추천금액 대기',
+        regDeadline: '2026-12-14 18:00',
+        deadline: '2026-12-15 11:00',
+        openDate: '2026-12-16 15:00',
+        submittedAt: '',
+        memo: '코리아비드 내서류함 대기 공고 (위생관리용역업 · 경북)'
+      },
+      {
+        id: 'R26BK01773653',
+        no: 'R26BK01773653-000',
+        title: '국도7호선 척산졸음쉼터 운영관리 및 환경정비용역',
+        org: '국토교통부 부산지방국토관리청 (포항국토관리사무소)',
+        status: 'won',
+        basePrice: '-',
+        bidPrice: '투찰 완료',
+        regDeadline: '-',
+        deadline: '2026-10-21 10:00',
+        openDate: '2026-10-21',
+        submittedAt: '2026-10-20 11:48:24',
+        memo: '나라장터 상태: 낙찰자선정'
+      },
+      {
+        id: 'RFQ2026110352',
+        no: '제RFQ2026110352호',
+        title: '2027년 청소작업 용역 (1차)',
+        org: '포항산업과학연구원',
+        status: 'cancelled',
+        basePrice: '-',
+        bidPrice: '-',
+        regDeadline: '2026-12-14 10:00',
+        deadline: '2026-12-14 10:00',
+        openDate: '2026-12-21 10:00',
+        submittedAt: '',
+        memo: '공고 취소됨 → 재공고(제RFQ2026120069호)로 재게시'
+      }
+    ];
+
+    const STATUS_LABEL = {
+      planned: { text: '입찰 예정', cls: 'badge-planned' },
+      submitted: { text: '투찰 완료 · 개찰 대기', cls: 'badge-submitted' },
+      won: { text: '낙찰자선정', cls: 'badge-won' },
+      result: { text: '개찰 완료', cls: 'badge-result' },
+      cancelled: { text: '공고 취소', cls: 'badge-cancelled' }
+    };
+
+    let currentFilter = 'all';
+
+    function loadBids() {
+      const map = new Map();
+      INITIAL_BIDS.forEach(b => map.set(b.id, { ...b }));
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('bid_')) {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(key));
+            if (parsed && parsed.id) {
+              const base = map.get(parsed.id) || {};
+              map.set(parsed.id, { ...base, ...parsed });
+            }
+          } catch (_) {}
+        }
+      }
+      return Array.from(map.values());
+    }
+
+    function saveBid(bid) {
+      localStorage.setItem('bid_' + bid.id, JSON.stringify(bid));
+    }
+
+    function render() {
+      const bids = loadBids();
+      const plannedCount = bids.filter(b => b.status === 'planned').length;
+      const submittedCount = bids.filter(b => b.status === 'submitted').length;
+      const doneCount = bids.filter(b => b.status === 'won' || b.status === 'result').length;
+
+      document.getElementById('stat-planned').textContent = plannedCount;
+      document.getElementById('stat-submitted').textContent = submittedCount;
+      document.getElementById('stat-done').textContent = doneCount;
+
+      const filtered = bids.filter(b => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'planned') return b.status === 'planned';
+        if (currentFilter === 'submitted') return b.status === 'submitted';
+        if (currentFilter === 'result') return b.status === 'won' || b.status === 'result';
+        return true;
+      });
+
+      const listEl = document.getElementById('bidList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty">이 상태에 해당하는 공고가 없어요.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(b => {
+        const st = STATUS_LABEL[b.status] || STATUS_LABEL.planned;
+        const cardCls = b.status === 'submitted' ? 'submitted' : (b.status === 'planned' ? 'urgent' : (b.status === 'cancelled' ? 'cancelled' : ''));
+        const planPrompt = `그린케어 입찰 관리 앱에 있는 '${b.title}' (${b.no || ''}) 나라장터 입찰 준비해 주세요.`;
+        const openPrompt = `그린케어 입찰 관리 앱에 있는 '${b.title}' (${b.no || ''}) 개찰 결과 확인해 주세요.`;
+        return `
+          <article class="bid-card ${cardCls}">
+            <div class="card-top">
+              <span class="badge ${st.cls}">${st.text}</span>
+              <span class="bid-no mono">${escapeHtml(b.no || '')}</span>
+            </div>
+            <div>
+              <h3 class="bid-title">${escapeHtml(b.title)}</h3>
+              <div class="bid-org">${escapeHtml(b.org)}</div>
+            </div>
+            <div class="price-row">
+              <div>
+                <div class="price-label">기초금액</div>
+                <div class="price-val mono">${escapeHtml(b.basePrice || '-')}</div>
+              </div>
+              <div>
+                <div class="price-label">${b.status === 'submitted' || b.status === 'won' ? '투찰금액' : '추천/투찰금액'}</div>
+                <div class="price-val mono highlight">${escapeHtml(b.bidPrice || '-')}</div>
+              </div>
+            </div>
+            <div class="dates-grid">
+              <div class="date-item"><strong>투찰마감</strong><span class="mono">${escapeHtml(b.deadline || '-')}</span></div>
+              <div class="date-item"><strong>개찰일시</strong><span class="mono">${escapeHtml(b.openDate || '-')}</span></div>
+              ${b.submittedAt ? `<div class="date-item" style="grid-column:1/-1;"><strong>접수일시</strong><span class="mono">${escapeHtml(b.submittedAt)}</span></div>` : ''}
+            </div>
+            ${b.memo ? `<div class="memo-box">${escapeHtml(b.memo)}</div>` : ''}
+            <div class="card-actions">
+              <button class="btn-sm primary" type="button" onclick="openEdit('${escapeAttr(b.id)}')">상태·금액 수정</button>
+              ${b.status === 'planned' ? `<button class="btn-sm" type="button" data-prompt="${escapeHtml(planPrompt)}">입찰 요청</button>` : ''}
+              ${b.status === 'submitted' ? `<button class="btn-sm" type="button" data-prompt="${escapeHtml(openPrompt)}">개찰 확인</button>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function escapeAttr(s) {
+      return String(s).replace(/['"\\]/g, '\\$&');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    const backdrop = document.getElementById('modalBackdrop');
+    function openEdit(id) {
+      const bids = loadBids();
+      const bid = bids.find(b => b.id === id);
+      if (!bid) return;
+      document.getElementById('modalTitle').textContent = '공고 정보 · 상태 수정';
+      document.getElementById('editId').value = bid.id;
+      document.getElementById('fTitle').value = bid.title || '';
+      document.getElementById('fNo').value = bid.no || '';
+      document.getElementById('fOrg').value = bid.org || '';
+      document.getElementById('fStatus').value = bid.status || 'planned';
+      document.getElementById('fBasePrice').value = bid.basePrice || '';
+      document.getElementById('fBidPrice').value = bid.bidPrice || '';
+      document.getElementById('fDeadline').value = bid.deadline || '';
+      document.getElementById('fOpenDate').value = bid.openDate || '';
+      document.getElementById('fMemo').value = bid.memo || '';
+      backdrop.classList.add('open');
+    }
+
+    document.getElementById('openAddModal').addEventListener('click', () => {
+      document.getElementById('modalTitle').textContent = '새 입찰 공고 추가';
+      document.getElementById('editId').value = '';
+      document.getElementById('fTitle').value = '';
+      document.getElementById('fNo').value = '';
+      document.getElementById('fOrg').value = '';
+      document.getElementById('fStatus').value = 'planned';
+      document.getElementById('fBasePrice').value = '';
+      document.getElementById('fBidPrice').value = '';
+      document.getElementById('fDeadline').value = '';
+      document.getElementById('fOpenDate').value = '';
+      document.getElementById('fMemo').value = '';
+      backdrop.classList.add('open');
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      backdrop.classList.remove('open');
+    });
+
+    document.getElementById('saveModal').addEventListener('click', () => {
+      const existingId = document.getElementById('editId').value;
+      const title = document.getElementById('fTitle').value.trim();
+      if (!title) return;
+      const bids = loadBids();
+      const prev = existingId ? bids.find(b => b.id === existingId) : null;
+      const id = existingId || ('custom_' + Date.now());
+      const updated = {
+        ...(prev || {}),
+        id,
+        title,
+        no: document.getElementById('fNo').value.trim(),
+        org: document.getElementById('fOrg').value.trim(),
+        status: document.getElementById('fStatus').value,
+        basePrice: document.getElementById('fBasePrice').value.trim(),
+        bidPrice: document.getElementById('fBidPrice').value.trim(),
+        deadline: document.getElementById('fDeadline').value.trim(),
+        openDate: document.getElementById('fOpenDate').value.trim(),
+        memo: document.getElementById('fMemo').value.trim()
+      };
+      saveBid(updated);
+      backdrop.classList.remove('open');
+      render();
+    });
+
+    render();
+
+    // ── 단축 키워드(?filter=)로 바로 해당 탭 열기 ──
+    (function applyFilterFromUrl() {
+      const f = new URLSearchParams(location.search).get('filter');
+      if (!f) return;
+      const btn = document.querySelector(`.tab-btn[data-filter="${f}"]`);
+      if (btn) btn.click();
+    })();
+  </script>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ── 요청 문구 복사 + 토스트 ──
+       미니앱 전용 prompt: 링크는 일반 브라우저에서 작동하지 않아,
+       버튼을 누르면 요청 문구를 클립보드에 복사하고 안내를 띄운다. */
+    const TOAST_MSG = '복사됐어요! 피클 채팅에 붙여넣기 해 주세요';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg || TOAST_MSG;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      // 구형 웹뷰·비보안 상웽용 대체 방법
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    document.addEventListener('click', async (e) => {
+      const el = e.target.closest('[data-prompt]');
+      if (!el) return;
+      e.preventDefault();
+      const text = el.getAttribute('data-prompt') || '';
+      const ok = await copyText(text);
+      if (ok) {
+        showToast(TOAST_MSG);
+      } else {
+        showToast('복사가 막혔어요. 버튼을 길게 눌러 \'복사\'를 선택해 주세요.');
+      }
+      if (navigator.vibrate) { try { navigator.vibrate(18); } catch (_) {} }
+    });
+
+    /* ── 앱 설치 버튼 ── */
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+
+    function hideInstallBtn() {
+      if (installBtn) installBtn.hidden = true;
+    }
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.navigator.standalone === true;
+
+    if (!isStandalone && installBtn) {
+      installBtn.hidden = false;
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) {
+          showToast('크로메 오른쪽 위 점세개(⋮) → "홈 화면에 추가"를 눌러 주세요');
+          return;
+        }
+        deferredPrompt.prompt();
+        try {
+          await deferredPrompt.userChoice;
+        } catch (_) {}
+        deferredPrompt = null;
+        hideInstallBtn();
+      });
+    } else {
+      hideInstallBtn();
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      hideInstallBtn();
+      showToast('앱을 설치했어요! 홈 화면에서 바로 열 수 있어요.');
+    });
+
+    /* ── 서비스 워커 등록 (오프라인·앱 설치 조건) ── */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
