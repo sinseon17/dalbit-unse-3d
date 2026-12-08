@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>우리집 공부방</title>
+<style>
+:root {
+  --bg: #FAF6EE;
+  --surface: #FFFFFF;
+  --surface-2: #F3ECE0;
+  --ink: #2A241E;
+  --muted: #786E63;
+  --line: #E3DACB;
+  --kh: #C4503A;
+  --kh-bg: #FDECE8;
+  --en: #2E5A88;
+  --en-bg: #E8F0F8;
+  --vocab: #2A7B5B;
+  --vocab-bg: #E6F4EE;
+  --saja: #8B5A2B;
+  --saja-bg: #F7EFE5;
+  --sokdam: #6D4C93;
+  --sokdam-bg: #F1EBF8;
+  --danger: #D13B3B;
+  --danger-bg: #FDEAEA;
+  --ok: #228B54;
+  --ok-bg: #E5F6EC;
+  --gold: #D99B26;
+  --shadow: 0 2px 10px rgba(42, 36, 30, 0.06);
+  --r: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #181614;
+    --surface: #23201D;
+    --surface-2: #2D2925;
+    --ink: #F3EDE4;
+    --muted: #A69C90;
+    --line: #3A342E;
+    --kh: #E06E58;
+    --kh-bg: #3A221E;
+    --en: #5C93CC;
+    --en-bg: #1E2B3A;
+    --vocab: #47AD84;
+    --vocab-bg: #1B3329;
+    --saja: #C98E55;
+    --saja-bg: #35291E;
+    --sokdam: #9F7BC9;
+    --sokdam-bg: #2C2338;
+    --danger: #EE6B6B;
+    --danger-bg: #3B2020;
+    --ok: #48C07E;
+    --ok-bg: #1A3326;
+    --gold: #F0B43B;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px; line-height: 1.5;
+  overflow-x: hidden;
+}
+.title-font { font-family: 'Jua', 'Pretendard', sans-serif; font-weight: 400; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+.app-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+}
+
+/* Top Profile Bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 14px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-badge {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--kh); color: #fff;
+  display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+  box-shadow: var(--shadow);
+}
+.brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.3px; }
+.brand .sub { font-size: 12px; color: var(--muted); }
+
+.profile-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 999px; padding: 6px 12px;
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  cursor: pointer; flex-shrink: 0; box-shadow: var(--shadow);
+}
+.profile-pill .dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
+}
+
+/* Wrong Answer Auto-Banner */
+.wrong-banner {
+  background: var(--danger-bg);
+  border: 1.5px solid var(--danger);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  cursor: pointer;
+}
+.wrong-banner h3 { margin: 0 0 2px; font-size: 15px; color: var(--danger); }
+.wrong-banner p { margin: 0; font-size: 13px; color: var(--ink); opacity: 0.85; }
+.btn {
+  border: none; border-radius: 12px;
+  padding: 10px 16px; font-size: 14px; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform 0.08s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-primary { background: var(--kh); color: #fff; }
+.btn-en { background: var(--en); color: #fff; }
+.btn-vocab { background: var(--vocab); color: #fff; }
+.btn-saja { background: var(--saja); color: #fff; }
+.btn-sokdam { background: var(--sokdam); color: #fff; }
+.btn-ghost { background: var(--surface-2); color: var(--ink); }
+.btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+
+/* Navigation Tabs */
+.nav-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.nav-strip::-webkit-scrollbar { display: none; }
+.nav-tab {
+  flex-shrink: 0;
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 999px; padding: 8px 14px;
+  font-size: 13.5px; font-weight: 600; color: var(--muted);
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+}
+.nav-tab.active {
+  background: var(--ink); color: var(--bg); border-color: var(--ink);
+}
+.badge-cnt {
+  background: var(--danger); color: #fff;
+  font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+}
+
+/* Grid & Cards */
+.grid-2 {
+  display: grid; grid-template-columns: 1fr; gap: 12px;
+}
+@media (min-width: 720px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+}
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 16px;
+  box-shadow: var(--shadow);
+}
+.card-title { margin: 0 0 6px; font-size: 17px; }
+.muted { color: var(--muted); font-size: 13px; }
+
+/* Subject Hero Cards on Home */
+.hero-kids {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 20px 18px;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, #FFF5D6 0%, #E8F4FF 55%, #E8FBF2 100%);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 24px rgba(46, 90, 136, 0.08);
+  color: #23201D;
+}
+@media (prefers-color-scheme: dark) {
+  .hero-kids {
+    background: linear-gradient(135deg, #332B1D 0%, #1F2D3D 55%, #1B332A 100%);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #F3EDE4;
+  }
+}
+.hero-kids-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.hero-avatar {
+  width: 58px; height: 58px; border-radius: 18px;
+  background: #fff; display: grid; place-items: center; flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.stat-pills {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+}
+.stat-pill {
+  background: rgba(255,255,255,0.78); color: #2A241E;
+  padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+@media (prefers-color-scheme: dark) {
+  .stat-pill { background: rgba(0,0,0,0.35); color: #F3EDE4; }
+}
+.subj-card {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  cursor: pointer; border-radius: 20px; border: 1.5px solid var(--line);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.subj-card:active { transform: scale(0.98); }
+.subj-head { display: flex; align-items: center; gap: 10px; }
+.subj-ico {
+  width: 42px; height: 42px; border-radius: 14px;
+  display: grid; place-items: center; font-size: 21px; flex-shrink: 0;
+}
+.prog-bar {
+  height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
+}
+.prog-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+/* Unit List */
+.unit-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; padding: 14px; margin-bottom: 10px;
+  cursor: pointer;
+}
+.unit-no {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.unit-meta { flex: 1; min-width: 0; }
+.unit-meta h4 { margin: 0 0 2px; font-size: 15px; }
+.stamp {
+  font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+  background: var(--surface-2); color: var(--muted); flex-shrink: 0;
+}
+.stamp.done { background: var(--ok-bg); color: var(--ok); }
+
+/* Quiz UI */
+.quiz-box {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 18px; box-shadow: var(--shadow);
+}
+.q-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px; font-size: 13px; color: var(--muted);
+}
+.q-text { font-size: 17px; font-weight: 700; margin-bottom: 16px; line-height: 1.45; }
+.opt-list { display: flex; flex-direction: column; gap: 9px; }
+.opt-btn {
+  text-align: left; width: 100%;
+  background: var(--surface-2); border: 1.5px solid transparent;
+  border-radius: 12px; padding: 12px 14px;
+  font-size: 15px; color: var(--ink); font-weight: 500;
+  cursor: pointer;
+}
+.opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.opt-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+.ox-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ox-btn {
+  padding: 18px; font-size: 24px; font-weight: 800; border-radius: 14px;
+  background: var(--surface-2); border: 2px solid transparent; cursor: pointer; color: var(--ink);
+}
+.ox-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.ox-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+.feedback {
+  margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+  font-size: 14px; line-height: 1.45;
+}
+.feedback.ok { background: var(--ok-bg); color: var(--ok); }
+.feedback.bad { background: var(--danger-bg); color: var(--danger); }
+
+/* Flashcard */
+.flashcard {
+  background: var(--surface); border: 2px solid var(--line);
+  border-radius: 20px; padding: 26px 20px; text-align: center;
+  min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  cursor: pointer; box-shadow: var(--shadow); margin-bottom: 14px;
+}
+.flash-big { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+.flash-sub { font-size: 15px; color: var(--muted); }
+.flash-ans { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); width: 100%; }
+.speak-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--vocab-bg); color: var(--vocab); border: 1px solid var(--vocab);
+  border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.stamp-board {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0;
+}
+.stamp-slot {
+  aspect-ratio: 1; border-radius: 14px; border: 2px dashed var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--muted); background: var(--bg);
+}
+.stamp-slot.filled {
+  border: 2px solid var(--gold); background: rgba(217, 155, 38, 0.14); color: var(--ink); font-weight: 700;
+}
+.praise-toast {
+  background: linear-gradient(135deg, #FFF7DF 0%, #FDECE8 100%);
+  border: 1.5px solid var(--gold); color: #5A3B08;
+  border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
+  font-weight: 700; font-size: 14px; text-align: center;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: grid; place-items: center; padding: 16px; z-index: 99;
+}
+.modal {
+  background: var(--surface); border-radius: 20px; padding: 20px;
+  width: 100%; max-width: 400px; box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+}
+.input {
+  width: 100%; padding: 11px 14px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+  font-size: 15px; outline: none;
+}
+.input:focus { border-color: var(--kh); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  padding: 7px 13px; border-radius: 999px; background: var(--surface-2);
+  border: 1.5px solid var(--line); font-size: 13.5px; font-weight: 600;
+  cursor: pointer; color: var(--ink);
+}
+.chip.active { background: var(--kh); color: #fff; border-color: var(--kh); }
+.hidden { display: none !important; }
+.tip-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+.tip-list li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">📚</div>
+      <div>
+        <h1 class="title-font">우리집 공부방</h1>
+        <div class="sub" id="todayDateLabel">오늘도 한 걸음씩!</div>
+      </div>
+    </div>
+    <button class="profile-pill" onclick="openProfileModal()">
+      <span class="dot"></span>
+      <span id="activeNameLabel">이름 선택</span>
+      <span>▾</span>
+    </button>
+  </div>
+
+  <!-- Auto Wrong-Answer Banner -->
+  <div id="wrongBanner" class="wrong-banner hidden" onclick="goTab('wrong')">
+    <div>
+      <h3>🔥 다시 풀어야 할 오답 <span id="wrongBannerCount">0</span>문제</h3>
+      <p id="wrongBannerPreview">틀렸던 문제를 맞힐 때까지 계속 보여드려요.</p>
+    </div>
+    <button class="btn btn-danger btn-sm">지금 풀기</button>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-strip">
+    <button class="nav-tab active" data-tab="home" onclick="goTab('home')">🏠 홈</button>
+    <button class="nav-tab" data-tab="kh" onclick="goTab('kh')">🏛️ 한국사</button>
+    <button class="nav-tab" data-tab="en" onclick="goTab('en')">🔤 영어 문법</button>
+    <button class="nav-tab" data-tab="vocab" onclick="goTab('vocab')">📖 영어 단어</button>
+    <button class="nav-tab" data-tab="sent" onclick="goTab('sent')">🗣️ 영어 문장</button>
+    <button class="nav-tab" data-tab="saja" onclick="goTab('saja')">🏮 사자성어</button>
+    <button class="nav-tab" data-tab="sokdam" onclick="goTab('sokdam')">💬 속담</button>
+    <button class="nav-tab" data-tab="diary" onclick="goTab('diary')">✍️ 일기 쓰기</button>
+    <button class="nav-tab" data-tab="planner" onclick="goTab('planner')">📅 플래너</button>
+    <button class="nav-tab" data-tab="wrong" onclick="goTab('wrong')">🔁 오답 반복 <span id="navWrongBadge" class="badge-cnt hidden">0</span></button>
+    <button class="nav-tab" data-tab="record" onclick="goTab('record')">🏆 내 기록</button>
+  </div>
+
+  <!-- Main Content -->
+  <div id="mainContent"></div>
+</div>
+
+<!-- Profile Modal -->
+<div id="profileModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2 class="title-font" style="margin:0 0 6px;">누가 공부할까요?</h2>
+    <p class="muted" style="margin:0 0 12px;">이름을 넣으면 그 사람만의 점수·도장·오답 노트가 따로 쌓여요.</p>
+    <div style="display:flex; gap:8px;">
+      <input id="newNameInput" class="input" type="text" placeholder="이름 입력 (예: 민준, 서연)" maxlength="12" onkeydown="if(event.key==='Enter') addAndSelectProfile()">
+      <button class="btn btn-primary" onclick="addAndSelectProfile()" style="flex-shrink:0;">시작</button>
+    </div>
+    <div id="savedProfilesWrap" style="margin-top:14px;">
+      <div class="muted" style="font-size:12px;">저장된 이름</div>
+      <div id="savedProfilesChips" class="chip-row"></div>
+    </div>
+    <div style="margin-top:16px; text-align:right;">
+      <button id="closeProfileBtn" class="btn btn-ghost btn-sm" onclick="closeProfileModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D = window.STUDY_DATA;
+let activeProfile = localStorage.getItem('study_active') || '';
+let currentTab = sessionStorage.getItem('study_tab') || 'home';
+let quizState = null; // active quiz session
+let flashState = { idx: 0, flipped: false, cat: '전체', step: 1, mode: 'card', autoSpeak: true, lastSpokenKey: '' };
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+document.getElementById('todayDateLabel').textContent = `${todayStr()} · 매일 10분 공부`;
+
+const PRAISES = [
+  '참 잘했어요! 👏',
+  '정말 멋져요! ✨',
+  '최고예요! 집중력이 대단해요 🌟',
+  '훌륭해요! 차근차근 잘해내고 있어요 💪',
+  '우와, 완벽해요! 오늘도 한 걸음 성장했네요 🎉',
+  '대단해요! 이 기세로 쭉 가볼까요? 🚀'
+];
+function pickPraise() {
+  return PRAISES[Math.floor(Math.random() * PRAISES.length)];
+}
+function speakEn(text, ev) {
+  if (ev) ev.stopPropagation();
+  if (!('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+function speakKo(text, ev) {
+  if (ev) ev.stopPropagation();
+  if (!('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+// Storage helpers (per-profile, per-key)
+function getProfiles() {
+  try { return JSON.parse(localStorage.getItem('study_profiles') || '[]'); } catch { return []; }
+}
+function saveProfiles(list) {
+  localStorage.setItem('study_profiles', JSON.stringify(list));
+}
+function pKey(sub) {
+  return `rec_${activeProfile}_${sub}`;
+}
+function getJSON(sub, fallback) {
+  if (!activeProfile) return fallback;
+  try {
+    const v = localStorage.getItem(pKey(sub));
+    return v ? JSON.parse(v) : fallback;
+  } catch { return fallback; }
+}
+function setJSON(sub, val) {
+  if (!activeProfile) return;
+  localStorage.setItem(pKey(sub), JSON.stringify(val));
+}
+function markStudyDay() {
+  const days = getJSON('days', []);
+  const t = todayStr();
+  if (!days.includes(t)) {
+    days.push(t);
+    setJSON('days', days);
+  }
+}
+
+// Wrong Answer Auto-Queue
+function getWrongs() { return getJSON('wrong', []); }
+function addWrong(item) {
+  const list = getWrongs();
+  const idx = list.findIndex(x => x.id === item.id);
+  if (idx >= 0) {
+    list[idx].count = (list[idx].count || 1) + 1;
+    list[idx].ts = Date.now();
+  } else {
+    list.unshift({ ...item, count: 1, ts: Date.now() });
+  }
+  setJSON('wrong', list);
+  updateWrongIndicators();
+}
+function resolveWrong(id) {
+  const list = getWrongs().filter(x => x.id !== id);
+  setJSON('wrong', list);
+  updateWrongIndicators();
+}
+function updateWrongIndicators() {
+  const list = getWrongs();
+  const cnt = list.length;
+  const banner = document.getElementById('wrongBanner');
+  const badge = document.getElementById('navWrongBadge');
+  if (cnt > 0 && currentTab !== 'wrong') {
+    banner.classList.remove('hidden');
+    document.getElementById('wrongBannerCount').textContent = cnt;
+    const top = list[0];
+    document.getElementById('wrongBannerPreview').textContent = `[${top.label}] ${top.q.slice(0, 34)}${top.q.length>34?'…':''}`;
+  } else {
+    banner.classList.add('hidden');
+  }
+  if (cnt > 0) {
+    badge.classList.remove('hidden');
+    badge.textContent = cnt;
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+// Profile Modal
+function openProfileModal(force) {
+  const modal = document.getElementById('profileModal');
+  modal.classList.remove('hidden');
+  document.getElementById('closeProfileBtn').style.display = (force && !activeProfile) ? 'none' : 'inline-flex';
+  const chips = document.getElementById('savedProfilesChips');
+  const list = getProfiles();
+  if (list.length === 0) {
+    chips.innerHTML = '<span class="muted">아직 등록된 이름이 없어요. 위 칸에 이름을 적어 주세요!</span>';
+  } else {
+    chips.innerHTML = list.map(n => `
+      <button class="chip ${n === activeProfile ? 'active' : ''}" onclick="selectProfile('${esc(n)}')">${esc(n)}</button>
+    `).join('');
+  }
+}
+function closeProfileModal() {
+  if (!activeProfile) return;
+  document.getElementById('profileModal').classList.add('hidden');
+}
+function addAndSelectProfile() {
+  const inp = document.getElementById('newNameInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  const list = getProfiles();
+  if (!list.includes(name)) {
+    list.push(name);
+    saveProfiles(list);
+  }
+  inp.value = '';
+  selectProfile(name);
+}
+function selectProfile(name) {
+  activeProfile = name;
+  localStorage.setItem('study_active', name);
+  document.getElementById('activeNameLabel').textContent = name;
+  closeProfileModal();
+  quizState = null;
+  render();
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function goTab(tab) {
+  currentTab = tab;
+  sessionStorage.setItem('study_tab', tab);
+  quizState = null;
+  document.querySelectorAll('.nav-tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.tab === tab);
+  });
+  render();
+}
+
+function render() {
+  document.getElementById('activeNameLabel').textContent = activeProfile || '이름 선택';
+  updateWrongIndicators();
+  const root = document.getElementById('mainContent');
+  if (!activeProfile) {
+    openProfileModal(true);
+    root.innerHTML = `<div class="card" style="text-align:center; padding:36px 20px;">
+      <h2 class="title-font">이름을 입력하고 공부를 시작해요!</h2>
+      <p class="muted">이름별로 점수, 완료 도장, 틀린 문제 오답 노트가 따로 저장됩니다.</p>
+      <button class="btn btn-primary" onclick="openProfileModal(true)">이름 입력하기</button>
+    </div>`;
+    return;
+  }
+  if (quizState) {
+    renderQuiz(root);
+    return;
+  }
+  if (currentTab === 'home') renderHome(root);
+  else if (currentTab === 'kh') renderKH(root);
+  else if (currentTab === 'en') renderEN(root);
+  else if (currentTab === 'vocab') renderVocab(root);
+  else if (currentTab === 'sent') renderSentences(root);
+  else if (currentTab === 'saja') renderSaja(root);
+  else if (currentTab === 'sokdam') renderSokdam(root);
+  else if (currentTab === 'diary') renderDiary(root);
+  else if (currentTab === 'planner') renderPlanner(root);
+  else if (currentTab === 'wrong') renderWrongTab(root);
+  else if (currentTab === 'record') renderRecord(root);
+}
+
+// --- HOME ---
+function renderHome(root) {
+  const khDone = D.kh.units.filter(u => getJSON(`kh_u${u.id}`, {}).done).length;
+  const enDone = D.en.units.filter(u => getJSON(`en_u${u.id}`, {}).done).length;
+  const vDone = getJSON('vocab_done', []).length;
+  const sDone = getJSON('saja_done', []).length;
+  const pDone = getJSON('sokdam_done', []).length;
+  const days = getJSON('days', []);
+  const wrongs = getWrongs();
+  const stamps = getJSON('stamps', 0);
+  const coupons = getJSON('coupons', 0);
+  const filledInBoard = stamps % 10;
+
+  root.innerHTML = `
+    <div class="hero-kids">
+      <div class="hero-kids-top">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="hero-avatar">
+            <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="17" fill="#FFD15C"/>
+              <circle cx="14.5" cy="17.5" r="2.2" fill="#2A241E"/>
+              <circle cx="25.5" cy="17.5" r="2.2" fill="#2A241E"/>
+              <path d="M14.5 24C16.2 26.8 23.8 26.8 25.5 24" stroke="#2A241E" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="11" cy="21" r="2.2" fill="#FF8A7A" opacity="0.7"/>
+              <circle cx="29" cy="21" r="2.2" fill="#FF8A7A" opacity="0.7"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size:12.5px; font-weight:700; opacity:0.75;">안녕, ${esc(activeProfile)}! 오늘도 레벨 업 해볼까?</div>
+            <h2 class="title-font" style="margin:2px 0 0; font-size:22px;">오늘의 공부 탐험대 🚀</h2>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="border-radius:14px; box-shadow:0 4px 12px rgba(196,80,58,0.25);" onclick="startDailyMix()">⚡ 10문제 도전!</button>
+      </div>
+      <div class="stat-pills">
+        <span class="stat-pill">📅 출석 ${days.length}일째</span>
+        <span class="stat-pill">🏅 도장 ${stamps}개</span>
+        <span class="stat-pill">🎁 쿠폰 ${coupons}장</span>
+        <span class="stat-pill">🔁 오답 ${wrongs.length}개</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px; border-radius:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3 class="card-title" style="margin:0;">🌟 목표 도장판 (${filledInBoard} / 10)</h3>
+          <div class="muted">퀴즈나 일기 1개마다 도장 1개! 10개 모으면 쿠폰 1장!</div>
+        </div>
+        ${coupons > 0 ? `<button class="btn btn-sm" style="background:var(--gold); color:#fff;" onclick="useCoupon()">🎁 쿠폰 1장 쓰기</button>` : ''}
+      </div>
+      <div class="stamp-board">
+        ${Array.from({length: 10}, (_, i) => {
+          const isFilled = i < filledInBoard;
+          return `<div class="stamp-slot ${isFilled ? 'filled' : ''}">
+            <div style="font-size:20px;">${isFilled ? '🏅' : (i === 9 ? '🎁' : i+1)}</div>
+            <div>${isFilled ? '참 잘함' : (i === 9 ? '쿠폰!' : '')}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      ${stamps > 0 ? `<div class="praise-toast">💬 ${esc(activeProfile)} 님, ${pickPraise()} 지금까지 도장 ${stamps}개나 모았어요!</div>` : ''}
+    </div>
+
+    <div class="grid-2">
+      <div class="card subj-card" onclick="goTab('kh')">
+        <div class="subj-head">
+          <div class="subj-ico" style="background:var(--kh-bg);">🏛️</div>
+          <div>
+            <h3 class="card-title" style="margin:0;">초등 한국사</h3>
+            <div class="muted">8단원 · 인물 16선 · 실전 20문항</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+            <span>완료 단원</span><span class="mono">${khDone} / 8</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${khDone/8*100}%; background:var(--kh);"></div></div>
+        </div>
+      </div>
+
+      <div class="card subj-card en" onclick="goTab('en')">
+        <div class="subj-head">
+          <div class="subj-ico" style="background:var(--en-bg);">🔤</div>
+          <div>
+            <h3 class="card-title" style="margin:0;">영어 문법</h3>
+            <div class="muted">8단원 · 불규칙 동사 30선 · 실전</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+            <span>완료 단원</span><span class="mono">${enDone} / 8</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${enDone/8*100}%; background:var(--en);"></div></div>
+        </div>
+      </div>
+
+      <div class="card subj-card vocab" onclick="goTab('vocab')">
+        <div class="subj-head">
+          <div class="subj-ico" style="background:var(--vocab-bg);">📖</div>
+          <div>
+            <h3 class="card-title" style="margin:0;">필수 영어 단어</h3>
+            <div class="muted">자동 발음 60단어 · 카드 &amp; 퀴즈</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+            <span>외운 단어</span><span class="mono">${vDone} / ${D.vocab.length}</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${vDone/D.vocab.length*100}%; background:var(--vocab);"></div></div>
+        </div>
+      </div>
+
+      <div class="card subj-card vocab" onclick="goTab('sent')">
+        <div class="subj-head">
+          <div class="subj-ico" style="background:var(--vocab-bg);">🗣️</div>
+          <div>
+            <h3 class="card-title" style="margin:0;">필수 영어 문장</h3>
+            <div class="muted">자동 발음 30문장 · 뜻 맞히기 퀴즈</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+            <span>익힌 문장</span><span class="mono">${getJSON('sent_done', []).length} / ${D.sentences.length}</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${getJSON('sent_done', []).length/D.sentences.length*100}%; background:var(--vocab);"></div></div>
+        </div>
+      </div>
+
+      <div class="card subj-card saja" onclick="goTab('saja')">
+        <div class="subj-head">
+          <div class="subj-ico" style="background:var(--saja-bg);">🏮</div>
+          <div>
+            <h3 class="card-title" style="margin:0;">사자성어 300</h3>
+            <div class="muted">자동 읽기 · STEP 1·2 한자 풀이</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+            <span>익힌 성어</span><span class="mono">${sDone} / 300</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${sDone/300*100}%; background:var(--saja);"></div></div>
+        </div>
+      </div>
+
+      <div class="card subj-card sokdam" onclick="goTab('sokdam')">
+        <div class="subj-head">
+          <div class="subj-ico" style="background:var(--sokdam-bg);">💬</div>
+          <div>
+            <h3 class="card-title" style="margin:0;">필수 속담 36</h3>
+            <div class="muted">재미있는 생활 예문 카드 &amp; 퀴즈</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+            <span>익힌 속담</span><span class="mono">${pDone} / ${D.sokdam.length}</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${pDone/D.sokdam.length*100}%; background:var(--sokdam);"></div></div>
+        </div>
+      </div>
+
+      <div class="card subj-card" onclick="goTab('diary')">
+        <div class="subj-head">
+          <div class="subj-ico" style="background:#FFF0DB;">✍️</div>
+          <div>
+            <h3 class="card-title" style="margin:0;">오늘의 일기 쓰기</h3>
+            <div class="muted">주제 뽑기 · AI 글쓰기 다듬기 비교</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;">
+            <span>작성한 일기</span><span class="mono">${getJSON('diaries', []).length}편</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card subj-card" onclick="goTab('planner')">
+        <div class="subj-head">
+          <div class="subj-ico" style="background:#EAF4FF;">📅</div>
+          <div>
+            <h3 class="card-title" style="margin:0;">다이어리 &amp; 플래너</h3>
+            <div class="muted">오늘의 할 일 · 방학 하루 계획표</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;">
+            <span>오늘 할 일</span><span class="mono">${getJSON('plan_todos', []).filter(x=>x.done).length} / ${getJSON('plan_todos', []).length}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// --- KOREAN HISTORY ---
+function renderKH(root) {
+  const fRec = getJSON('kh_final', {});
+  root.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+      <h2 class="title-font" style="margin:0;">🏛️ 초등 한국사 (8단원)</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="showKHPeople()">👤 핵심 인물 16선</button>
+        <button class="btn btn-primary btn-sm" onclick="startKHFinal()">📝 실전 20문항 ${fRec.best!=null?`(${fRec.best}/20)`:''}</button>
+      </div>
+    </div>
+    <div id="khBody">
+      ${D.kh.units.map(u => {
+        const rec = getJSON(`kh_u${u.id}`, {});
+        return `
+          <div class="unit-item" onclick="openKHUnit(${u.id})">
+            <div class="unit-no" style="background:var(--kh-bg); color:var(--kh);">${u.id}</div>
+            <div class="unit-meta">
+              <h4>${esc(u.name)}</h4>
+              <div class="muted">빈칸 ${u.fill.length} · OX ${u.ox.length} ${rec.best!=null?`· 최고 ${rec.best}/${rec.total}`:''}</div>
+            </div>
+            <span class="stamp ${rec.done?'done':''}">${rec.done?'✅ 완료':'도전'}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+function openKHUnit(id) {
+  const u = D.kh.units.find(x => x.id === id);
+  document.getElementById('khBody').innerHTML = `
+    <div class="card" style="margin-bottom:12px;">
+      <button class="btn btn-ghost btn-sm" onclick="renderKH(document.getElementById('mainContent'))">← 단원 목록</button>
+      <h3 style="margin:12px 0 6px;">${u.no} ${esc(u.name)}</h3>
+      <div class="muted">핵심 키워드: ${u.bank.join(' · ')}</div>
+      <ul class="tip-list">${u.tips.slice(0,6).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <div style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="startKHUnitQuiz(${u.id})">🎯 ${u.name} 퀴즈 풀기 (${u.fill.length + u.ox.length}문제)</button>
+      </div>
+    </div>
+  `;
+}
+function showKHPeople() {
+  document.getElementById('khBody').innerHTML = `
+    <div style="margin-bottom:10px;"><button class="btn btn-ghost btn-sm" onclick="renderKH(document.getElementById('mainContent'))">← 단원 목록</button></div>
+    <div class="grid-2">
+      ${D.kh.people.map(p => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:16px;">${esc(p.name)}</strong>
+            <span class="stamp">${esc(p.era)} · ${esc(p.year)}</span>
+          </div>
+          <ul class="tip-list">${p.points.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+          <div class="muted" style="margin-top:8px;">💡 암기 힌트: ${esc(p.hint)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+function startKHUnitQuiz(id) {
+  const u = D.kh.units.find(x => x.id === id);
+  const qs = [];
+  u.fill.forEach((f, i) => {
+    const opts = shuffle([f.ans, ...shuffle(u.bank.filter(b => b !== f.ans)).slice(0, 3)]);
+    qs.push({
+      id: `kh_u${id}_f${i}`, subj: 'kh', label: `한국사 ${u.short}`,
+      kind: 'mc', q: f.q, opts, ans: opts.indexOf(f.ans), why: f.why
+    });
+  });
+  u.ox.forEach((o, i) => {
+    qs.push({
+      id: `kh_u${id}_ox${i}`, subj: 'kh', label: `한국사 ${u.short}`,
+      kind: 'ox', q: o.q, ans: o.ans, why: o.why
+    });
+  });
+  startQuiz(`한국사 · ${u.name}`, qs, `kh_u${id}`, 'var(--kh)');
+}
+function startKHFinal() {
+  const qs = D.kh.final.map((f, i) => ({
+    id: `kh_fin_${i}`, subj: 'kh', label: '한국사 실전',
+    kind: 'mc', q: f.q, opts: f.opts, ans: f.ans, why: f.why
+  }));
+  startQuiz('한국사 전 범위 실전 20문항', qs, 'kh_final', 'var(--kh)');
+}
+
+// --- ENGLISH GRAMMAR ---
+function renderEN(root) {
+  const fRec = getJSON('en_final', {});
+  root.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+      <h2 class="title-font" style="margin:0;">🔤 영어 문법 (8단원)</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="showENIrreg()">⚡ 불규칙 동사 30</button>
+        <button class="btn btn-en btn-sm" onclick="startENFinal()">📝 실전 20문항 ${fRec.best!=null?`(${fRec.best}/20)`:''}</button>
+      </div>
+    </div>
+    <div id="enBody">
+      ${D.en.units.map(u => {
+        const rec = getJSON(`en_u${u.id}`, {});
+        return `
+          <div class="unit-item" onclick="openENUnit(${u.id})">
+            <div class="unit-no" style="background:var(--en-bg); color:var(--en);">0${u.id}</div>
+            <div class="unit-meta">
+              <h4>${esc(u.title)}</h4>
+              <div class="muted">확인 문제 ${u.quiz.length}문항 ${rec.best!=null?`· 최고 ${rec.best}/${rec.total}`:''}</div>
+            </div>
+            <span class="stamp ${rec.done?'done':''}">${rec.done?'✅ 완료':'도전'}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+function openENUnit(id) {
+  const u = D.en.units.find(x => x.id === id);
+  document.getElementById('enBody').innerHTML = `
+    <div class="card">
+      <button class="btn btn-ghost btn-sm" onclick="renderEN(document.getElementById('mainContent'))">← 단원 목록</button>
+      <h3 style="margin:12px 0 6px;">UNIT 0${u.id}. ${esc(u.title)}</h3>
+      <ul class="tip-list">${u.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+      <div style="margin-top:14px;">
+        <button class="btn btn-en" onclick="startENUnitQuiz(${u.id})">🎯 확인 문제 풀기 (${u.quiz.length}문제)</button>
+      </div>
+    </div>
+  `;
+}
+function showENIrreg() {
+  document.getElementById('enBody').innerHTML = `
+    <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+      <button class="btn btn-ghost btn-sm" onclick="renderEN(document.getElementById('mainContent'))">← 단원 목록</button>
+      <button class="btn btn-en btn-sm" onclick="startIrregQuiz()">🎯 과거형 퀴즈 풀기</button>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:14px;">
+        <thead><tr style="border-bottom:2px solid var(--line); text-align:left;">
+          <th style="padding:8px;">현재</th><th style="padding:8px;">과거</th><th style="padding:8px;">과거분사</th><th style="padding:8px;">뜻</th>
+        </tr></thead>
+        <tbody>
+          ${D.en.irreg.map(v => `<tr style="border-bottom:1px solid var(--line);">
+            <td style="padding:7px 8px; font-weight:700;">${esc(v.base)}</td>
+            <td style="padding:7px 8px; color:var(--en); font-weight:600;">${esc(v.past)}</td>
+            <td style="padding:7px 8px;">${esc(v.pp)}</td>
+            <td style="padding:7px 8px; color:var(--muted);">${esc(v.mean)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function startIrregQuiz() {
+  const pool = shuffle([...D.en.irreg]).slice(0, 10);
+  const qs = pool.map((v, i) => {
+    const distractors = shuffle(D.en.irreg.filter(x => x.base !== v.base)).slice(0, 3).map(x => x.past);
+    const opts = shuffle([v.past, ...distractors]);
+    return {
+      id: `en_irreg_${v.base}`, subj: 'en', label: '불규칙 동사',
+      kind: 'mc', q: `'${v.base}' (${v.mean})의 과거형은?`, opts, ans: opts.indexOf(v.past),
+      why: `${v.base} - ${v.past} - ${v.pp} (${v.mean})`
+    };
+  });
+  startQuiz('불규칙 동사 과거형 10문항', qs, null, 'var(--en)');
+}
+function startENUnitQuiz(id) {
+  const u = D.en.units.find(x => x.id === id);
+  const allAns = u.quiz.map(x => x.ans).filter(Boolean);
+  const qs = u.quiz.map((q, i) => {
+    const others = shuffle(allAns.filter(a => a !== q.ans)).slice(0, 3);
+    const opts = shuffle([q.ans, ...others]);
+    return {
+      id: `en_u${id}_q${q.no}`, subj: 'en', label: `영문법 U0${id}`,
+      kind: 'mc', q: `[${q.type}] ${q.q}`, opts, ans: opts.indexOf(q.ans), why: q.why
+    };
+  });
+  startQuiz(`UNIT 0${id}. ${u.title}`, qs, `en_u${id}`, 'var(--en)');
+}
+function startENFinal() {
+  const qs = D.en.final.map(f => {
+    if (f.opts && f.opts.length > 0) {
+      return {
+        id: `en_fin_${f.no}`, subj: 'en', label: `영문법 실전 (${f.unit})`,
+        kind: 'mc', q: f.q, opts: f.opts, ans: f.ans_idx, why: f.why
+      };
+    } else {
+      return {
+        id: `en_fin_${f.no}`, subj: 'en', label: `영문법 실전 (${f.unit})`,
+        kind: 'text', q: f.q, ansText: f.ans_text, why: f.why
+      };
+    }
+  });
+  startQuiz('영어 문법 전 범위 실전 20문항', qs, 'en_final', 'var(--en)');
+}
+
+// --- VOCAB ---
+function renderVocab(root) {
+  const cats = ['전체', ...new Set(D.vocab.map(x => x.cat))];
+  const list = flashState.cat === '전체' ? D.vocab : D.vocab.filter(x => x.cat === flashState.cat);
+  if (flashState.idx >= list.length) flashState.idx = 0;
+  const cur = list[flashState.idx];
+  const doneList = getJSON('vocab_done', []);
+  const isDone = doneList.includes(cur.w);
+
+  root.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h2 class="title-font" style="margin:0;">📖 필수 영어 단어 (${doneList.length}/${D.vocab.length})</h2>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="chip ${flashState.autoSpeak?'active':''}" onclick="flashState.autoSpeak=!flashState.autoSpeak; render();">${flashState.autoSpeak?'🔊 자동 발음':'🔇 자동 꺼짐'}</button>
+        <button class="btn btn-vocab btn-sm" onclick="startVocabQuiz()">🎯 단어 10문제 퀴즈</button>
+      </div>
+    </div>
+    <div class="nav-strip" style="margin-bottom:10px;">
+      ${cats.map(c => `<button class="chip ${flashState.cat===c?'active':''}" onclick="flashState.cat='${c}';flashState.idx=0;flashState.flipped=false;render();">${c}</button>`).join('')}
+    </div>
+    <div class="flashcard" onclick="flashState.flipped=!flashState.flipped; render();">
+      <div class="muted" style="margin-bottom:8px;">${esc(cur.cat)} · ${flashState.idx+1} / ${list.length}</div>
+      <div class="flash-big mono">${esc(cur.w)}</div>
+      <div style="margin:6px 0 8px;">
+        <button class="speak-btn" onclick="speakEn('${esc(cur.w)}', event)">🔊 단어 듣기</button>
+      </div>
+      <div class="flash-sub">${flashState.flipped ? '' : '탭하면 뜻과 예문이 나와요'}</div>
+      ${flashState.flipped ? `
+        <div class="flash-ans">
+          <div style="font-size:20px; font-weight:700; color:var(--vocab);">${esc(cur.mean)}</div>
+          <div class="muted" style="margin-top:6px;">${esc(cur.ex)}</div>
+          <div style="margin-top:8px;">
+            <button class="speak-btn" onclick="speakEn('${esc(cur.ex)}', event)">🔊 예문 듣기</button>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px;">
+      <button class="btn btn-ghost" onclick="flashState.idx=(flashState.idx-1+${list.length})%${list.length};flashState.flipped=false;render();">◀ 이전</button>
+      <button class="btn ${isDone?'btn-ghost':'btn-vocab'}" onclick="toggleMastered('vocab_done','${esc(cur.w)}')">${isDone?'✅ 외웠어요':'외움 체크'}</button>
+      <button class="btn btn-ghost" onclick="flashState.idx=(flashState.idx+1)%${list.length};flashState.flipped=false;render();">다음 ▶</button>
+    </div>
+  `;
+  if (flashState.autoSpeak) {
+    const sk = `voc_${cur.w}_${flashState.flipped ? 'ex' : 'w'}`;
+    if (flashState.lastSpokenKey !== sk) {
+      flashState.lastSpokenKey = sk;
+      speakEn(flashState.flipped ? cur.ex : cur.w);
+    }
+  }
+}
+function toggleMastered(key, val) {
+  const arr = getJSON(key, []);
+  const i = arr.indexOf(val);
+  if (i >= 0) arr.splice(i, 1); else arr.push(val);
+  setJSON(key, arr);
+  markStudyDay();
+  render();
+}
+function startVocabQuiz() {
+  const pool = shuffle([...D.vocab]).slice(0, 10);
+  const qs = pool.map(v => {
+    const dist = shuffle(D.vocab.filter(x => x.w !== v.w)).slice(0, 3).map(x => x.mean);
+    const opts = shuffle([v.mean, ...dist]);
+    return {
+      id: `voc_${v.w}`, subj: 'vocab', label: '영어 단어',
+      kind: 'mc', q: `'${v.w}' 의 뜻으로 알맞은 것은?`, opts, ans: opts.indexOf(v.mean),
+      why: `${v.w} = ${v.mean} (예: ${v.ex})`
+    };
+  });
+  startQuiz('필수 영어 단어 10문항', qs, null, 'var(--vocab)');
+}
+
+// --- SENTENCES ---
+function renderSentences(root) {
+  const cats = ['전체', ...new Set(D.sentences.map(x => x.cat))];
+  const list = flashState.cat === '전체' ? D.sentences : D.sentences.filter(x => x.cat === flashState.cat);
+  if (flashState.idx >= list.length) flashState.idx = 0;
+  const cur = list[flashState.idx];
+  const doneList = getJSON('sent_done', []);
+  const isDone = doneList.includes(cur.en);
+
+  root.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h2 class="title-font" style="margin:0;">🗣️ 필수 영어 문장 (${doneList.length}/${D.sentences.length})</h2>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="chip ${flashState.autoSpeak?'active':''}" onclick="flashState.autoSpeak=!flashState.autoSpeak; render();">${flashState.autoSpeak?'🔊 자동 발음':'🔇 자동 꺼짐'}</button>
+        <button class="btn btn-vocab btn-sm" onclick="startSentQuiz()">🎯 문장 10문제 퀴즈</button>
+      </div>
+    </div>
+    <div class="nav-strip" style="margin-bottom:10px;">
+      ${cats.map(c => `<button class="chip ${flashState.cat===c?'active':''}" onclick="flashState.cat='${c}';flashState.idx=0;flashState.flipped=false;render();">${c}</button>`).join('')}
+    </div>
+    <div class="flashcard" onclick="flashState.flipped=!flashState.flipped; render();">
+      <div class="muted" style="margin-bottom:8px;">${esc(cur.cat)} · ${flashState.idx+1} / ${list.length}</div>
+      <div style="font-size:21px; font-weight:800; line-height:1.4; margin-bottom:10px;">${esc(cur.en)}</div>
+      <div style="margin-bottom:6px;">
+        <button class="speak-btn" onclick="speakEn('${esc(cur.en)}', event)">🔊 다시 듣기</button>
+      </div>
+      ${flashState.flipped ? `
+        <div class="flash-ans">
+          <div style="font-size:17px; font-weight:700; color:var(--vocab);">${esc(cur.ko)}</div>
+        </div>
+      ` : `<div class="flash-sub">탭하면 한국어 뜻이 나와요</div>`}
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px;">
+      <button class="btn btn-ghost" onclick="flashState.idx=(flashState.idx-1+${list.length})%${list.length};flashState.flipped=false;render();">◀ 이전</button>
+      <button class="btn ${isDone?'btn-ghost':'btn-vocab'}" onclick="toggleMastered('sent_done','${esc(cur.en)}')">${isDone?'✅ 익혔어요':'익힘 체크'}</button>
+      <button class="btn btn-ghost" onclick="flashState.idx=(flashState.idx+1)%${list.length};flashState.flipped=false;render();">다음 ▶</button>
+    </div>
+  `;
+  if (flashState.autoSpeak) {
+    const sk = `sent_${cur.en}`;
+    if (flashState.lastSpokenKey !== sk) {
+      flashState.lastSpokenKey = sk;
+      speakEn(cur.en);
+    }
+  }
+}
+function startSentQuiz() {
+  const pool = shuffle([...D.sentences]).slice(0, 10);
+  const qs = pool.map(s => {
+    const dist = shuffle(D.sentences.filter(x => x.en !== s.en)).slice(0, 3).map(x => x.ko);
+    const opts = shuffle([s.ko, ...dist]);
+    return {
+      id: `sent_${s.en.slice(0,20)}`, subj: 'sent', label: '영어 문장',
+      kind: 'mc', q: `다음 영어 문장의 뜻으로 알맞은 것은?\n"${s.en}"`, opts, ans: opts.indexOf(s.ko),
+      why: `${s.en} = ${s.ko}`
+    };
+  });
+  startQuiz('필수 영어 문장 10문항', qs, null, 'var(--vocab)');
+}
+
+// --- SAJA ---
+function renderSaja(root) {
+  const step = flashState.step === 2 ? 2 : 1;
+  const list = step === 1 ? D.saja.step1 : D.saja.step2;
+  if (flashState.idx >= list.length) flashState.idx = 0;
+  const cur = list[flashState.idx];
+  const doneList = getJSON('saja_done', []);
+  const isDone = doneList.includes(cur.hs);
+
+  root.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h2 class="title-font" style="margin:0;">🏮 사자성어 300 (${doneList.length}/300)</h2>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="chip ${flashState.autoSpeak?'active':''}" onclick="flashState.autoSpeak=!flashState.autoSpeak; render();">${flashState.autoSpeak?'🔊 자동 읽기':'🔇 자동 꺼짐'}</button>
+        <button class="btn btn-saja btn-sm" onclick="startSajaQuiz(${step})">🎯 STEP ${step} 퀴즈</button>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <button class="chip ${step===1?'active':''}" onclick="flashState.step=1;flashState.idx=0;flashState.flipped=false;render();">STEP 1 (기초 120)</button>
+      <button class="chip ${step===2?'active':''}" onclick="flashState.step=2;flashState.idx=0;flashState.flipped=false;render();">STEP 2 (심화 180)</button>
+    </div>
+    <div class="flashcard" onclick="flashState.flipped=!flashState.flipped; render();">
+      <div class="muted" style="margin-bottom:8px;">STEP ${step} · ${flashState.idx+1} / ${list.length}</div>
+      <div class="flash-big">${esc(cur.hs)}</div>
+      <div style="font-size:18px; font-weight:700; color:var(--saja);">${esc(cur.rd)}</div>
+      <div style="margin:8px 0 4px;">
+        <button class="speak-btn" style="background:var(--saja-bg); color:var(--saja); border-color:var(--saja);" onclick="speakKo('${esc(cur.rd)}. ${esc(cur.mean)}', event)">🔊 다시 듣기</button>
+      </div>
+      ${flashState.flipped ? `
+        <div class="flash-ans">
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            ${cur.chars.map(c => `<span class="stamp">${esc(c[0])} (${esc(c[1])} ${esc(c[2])})</span>`).join('')}
+          </div>
+          <div style="font-size:15px; font-weight:600;">${esc(cur.mean)}</div>
+          ${cur.ex ? `<div class="muted" style="margin-top:6px;">${esc(cur.ex)}</div>` : ''}
+        </div>
+      ` : `<div class="flash-sub" style="margin-top:8px;">탭하면 한자 풀이와 뜻이 나와요</div>`}
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px;">
+      <button class="btn btn-ghost" onclick="flashState.idx=(flashState.idx-1+${list.length})%${list.length};flashState.flipped=false;render();">◀ 이전</button>
+      <button class="btn ${isDone?'btn-ghost':'btn-saja'}" onclick="toggleMastered('saja_done','${esc(cur.hs)}')">${isDone?'✅ 익혔어요':'익힘 체크'}</button>
+      <button class="btn btn-ghost" onclick="flashState.idx=(flashState.idx+1)%${list.length};flashState.flipped=false;render();">다음 ▶</button>
+    </div>
+  `;
+  if (flashState.autoSpeak) {
+    const sk = `saja_${cur.hs}_${flashState.flipped ? 'mean' : 'rd'}`;
+    if (flashState.lastSpokenKey !== sk) {
+      flashState.lastSpokenKey = sk;
+      speakKo(flashState.flipped ? cur.mean : cur.rd);
+    }
+  }
+}
+function startSajaQuiz(step) {
+  const src = step === 1 ? D.saja.step1 : D.saja.step2;
+  const pool = shuffle([...src]).slice(0, 10);
+  const qs = pool.map(s => {
+    const dist = shuffle(src.filter(x => x.hs !== s.hs)).slice(0, 3).map(x => `${x.rd} (${x.hs})`);
+    const target = `${s.rd} (${s.hs})`;
+    const opts = shuffle([target, ...dist]);
+    return {
+      id: `saja_${s.hs}`, subj: 'saja', label: `사자성어 STEP ${step}`,
+      kind: 'mc', q: `다음 뜻에 맞는 사자성어는?\n"${s.mean}"`, opts, ans: opts.indexOf(target),
+      why: `${s.hs}(${s.rd}): ${s.chars.map(c=>`${c[0]}(${c[1]} ${c[2]})`).join(' · ')}`
+    };
+  });
+  startQuiz(`사자성어 STEP ${step} 10문항`, qs, null, 'var(--saja)');
+}
+
+// --- SOKDAM ---
+function renderSokdam(root) {
+  const list = D.sokdam;
+  if (flashState.idx >= list.length) flashState.idx = 0;
+  const cur = list[flashState.idx];
+  const doneList = getJSON('sokdam_done', []);
+  const isDone = doneList.includes(cur.p);
+
+  root.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h2 class="title-font" style="margin:0;">💬 필수 속담 (${doneList.length}/${list.length})</h2>
+      <button class="btn btn-sokdam btn-sm" onclick="startSokdamQuiz()">🎯 속담 10문제 퀴즈</button>
+    </div>
+    <div class="flashcard" onclick="flashState.flipped=!flashState.flipped; render();">
+      <div class="muted" style="margin-bottom:8px;">LEVEL ${cur.lv} · ${flashState.idx+1} / ${list.length}</div>
+      <div style="font-size:23px; font-weight:800; line-height:1.4;">${esc(cur.p)}</div>
+      ${flashState.flipped ? `
+        <div class="flash-ans">
+          <div style="font-size:16px; font-weight:700; color:var(--sokdam);">${esc(cur.m)}</div>
+          <div class="muted" style="margin-top:8px;">예문: ${esc(cur.ex)}</div>
+        </div>
+      ` : `<div class="flash-sub" style="margin-top:10px;">탭하면 뜻과 예문이 나와요</div>`}
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px;">
+      <button class="btn btn-ghost" onclick="flashState.idx=(flashState.idx-1+${list.length})%${list.length};flashState.flipped=false;render();">◀ 이전</button>
+      <button class="btn ${isDone?'btn-ghost':'btn-sokdam'}" onclick="toggleMastered('sokdam_done','${esc(cur.p)}')">${isDone?'✅ 익혔어요':'익힘 체크'}</button>
+      <button class="btn btn-ghost" onclick="flashState.idx=(flashState.idx+1)%${list.length};flashState.flipped=false;render();">다음 ▶</button>
+    </div>
+  `;
+}
+function startSokdamQuiz() {
+  const pool = shuffle([...D.sokdam]).slice(0, 10);
+  const qs = pool.map(s => {
+    const dist = shuffle(D.sokdam.filter(x => x.p !== s.p)).slice(0, 3).map(x => x.p);
+    const opts = shuffle([s.p, ...dist]);
+    return {
+      id: `sok_${s.p}`, subj: 'sokdam', label: '필수 속담',
+      kind: 'mc', q: `다음 뜻에 알맞은 속담은?\n"${s.m}"`, opts, ans: opts.indexOf(s.p),
+      why: `${s.p} — 예: ${s.ex}`
+    };
+  });
+  startQuiz('필수 속담 10문항', qs, null, 'var(--sokdam)');
+}
+
+// --- DIARY + AI COACHING ---
+let diaryDraftMood = '😊';
+let diarySelectedId = null;
+let diaryPickedTopic = '';
+const DIARY_TOPICS = [
+  '오늘 가장 맛있게 먹은 음식과 그 맛 표현하기',
+  '오늘 나를 가장 웃게 만든 일 한 가지',
+  '내가 하루 동안 투명인간이 된다면 해보고 싶은 일',
+  '오늘 고마웠던 사람에게 마음속으로 전하고 싶은 말',
+  '내가 만약 나만의 로봇 친구를 만든다면 어떤 모습일까?',
+  '요즘 가장 빠져 있는 놀이·책·영상 이야기',
+  '오늘 조금 아쉬웠던 일과 내일 다시 해보고 싶은 것',
+  '이번 주말에 가족과 꼭 해보고 싶은 계획',
+  '내가 제일 좋아하는 계절과 그때 떠오르는 냄새·소리',
+  '오늘 배운 것 중 가장 신기했거나 기억에 남는 내용'
+];
+function pickDiaryTopic(idx) {
+  if (typeof idx === 'number') {
+    diaryPickedTopic = DIARY_TOPICS[idx];
+  } else {
+    const others = DIARY_TOPICS.filter(t => t !== diaryPickedTopic);
+    diaryPickedTopic = others[Math.floor(Math.random() * others.length)];
+  }
+  const titleEl = document.getElementById('diaryTitle');
+  if (titleEl) titleEl.value = diaryPickedTopic;
+}
+
+function analyzeDiary(text) {
+  const t = (text || '').trim();
+  const sents = t.split(/[.!?。\n]+/).map(x => x.trim()).filter(Boolean);
+  const hasEmotion = /(기뻤|좋았|신났|재밌|즐거웠|슬펐|속상|화났|아쉬웠|뿌듯|고마웠|설렜|행복|무서웠|힘들었)/.test(t);
+  const hasSense = /(소리|냄새|맛|따뜻|차갑|반짝|시원|달콤|바삭|환하|어둡|바람|햇살)/.test(t);
+  const hasQuote = /["'“‘]|라고 했|고 말했|물어봤/.test(t);
+
+  const tips = [];
+  if (!hasEmotion) tips.push('💭 그때 내 기분이 어땠는지 감정 한 줄을 더 추가해 보세요! (예: "마음이 몽글몽글 따뜻해졌다.")');
+  if (!hasSense) tips.push('👀 눈에 보인 색깔, 들린 소리, 맛이나 냄새 중 하나를 더 넣으면 장면이 살아나요.');
+  if (!hasQuote) tips.push('💬 나눈 대화나 마음속 혼잣말("와, 진짜 잘 됐다!")을 한 줄 넣어 보세요.');
+  if (sents.length < 3) tips.push('📝 오늘 있었던 일 중 가장 기억에 남는 순간을 "왜 그랬는지" 이유까지 한 문장 더 늘려 보세요.');
+  if (tips.length === 0) tips.push('🌟 감정과 장면이 이미 잘 담겼어요! 마지막에 "내일은 ~해보고 싶다" 같은 다짐을 붙이면 완벽해요.');
+
+  // Build concrete before/after comparison sample
+  const first = sents[0] || '오늘 학교에서 친구와 같이 공부했다';
+  let improved = t;
+  if (!hasEmotion) {
+    improved += (improved.endsWith('.') ? ' ' : '. ') + '그 순간 마음이 정말 뿌듯하고 기분이 좋았다.';
+  }
+  if (!hasSense) {
+    improved = improved.replace(/했다\.?$/, '했고, 그 장면이 지금도 눈앞에 생생하게 떠오른다.');
+  }
+
+  return {
+    sentsCount: sents.length,
+    hasEmotion, hasSense, hasQuote,
+    tips,
+    beforeSample: first + '.',
+    afterSample: `${first}. 그때 기분이 참 좋았고, 다음에도 꼭 다시 해보고 싶다는 생각이 들었다.`
+  };
+}
+
+function renderDiary(root) {
+  const diaries = getJSON('diaries', []);
+  const moods = ['😊', '😄', '🥰', '😌', '🤔', '😢', '😠', '😴'];
+  const activeEntry = diaries.find(d => d.id === diarySelectedId) || diaries[0] || null;
+  const coach = activeEntry ? analyzeDiary(activeEntry.body) : null;
+
+  root.innerHTML = `
+    <div class="card" style="margin-bottom:14px;">
+      <h2 class="title-font" style="margin:0 0 6px;">✍️ ${esc(activeProfile)} 님의 일기장</h2>
+      <p class="muted" style="margin:0 0 10px;">오늘 있었던 일을 적으면 글쓰기 코칭과 다듬기 비교를 바로 보여드려요.</p>
+      <div style="background:var(--surface-2); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:13px; font-weight:700;">🎲 쓸 거리가 떠오르지 않는 날엔?</span>
+          <button class="btn btn-ghost btn-sm" style="background:var(--surface);" onclick="pickDiaryTopic()">다른 주제 뽑기</button>
+        </div>
+        <div class="chip-row" style="margin-top:8px;">
+          ${DIARY_TOPICS.slice(0, 4).map((t, i) => `<button class="chip ${diaryPickedTopic===t?'active':''}" onclick="pickDiaryTopic(${i})">${esc(t.length>18?t.slice(0,18)+'…':t)}</button>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        ${moods.map(m => `<button class="chip ${diaryDraftMood===m?'active':''}" onclick="diaryDraftMood='${m}';render();">${m}</button>`).join('')}
+      </div>
+      <input id="diaryTitle" class="input" type="text" value="${esc(diaryPickedTopic)}" placeholder="오늘 일기 제목 (위에서 주제를 골라도 돼요)" style="margin-bottom:8px;">
+      <textarea id="diaryBody" class="input" rows="4" placeholder="오늘 누구와 무엇을 했나요? 그때 기분은 어땠나요? (키보드의 🎤 마이크 버튼을 누르면 말로도 적을 수 있어요)" style="resize:vertical; font-family:inherit;"></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;">
+        <span class="muted">저장하면 칭찬 도장 +1개!</span>
+        <button class="btn btn-primary" onclick="saveDiary()">💾 일기 저장 & AI 코칭 보기</button>
+      </div>
+    </div>
+
+    ${activeEntry ? `
+      <div class="card" style="margin-bottom:14px; border-color:var(--en);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 class="card-title" style="margin:0;">🤖 이렇게 바꿔 보면 어떨까요?</h3>
+          <span class="stamp">${esc(activeEntry.date)} · ${activeEntry.mood}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px;">
+          <div style="background:var(--surface-2); padding:12px; border-radius:12px;">
+            <div class="muted" style="font-size:12px; margin-bottom:4px;">📌 내가 쓴 일기</div>
+            <div style="font-weight:600;">${esc(activeEntry.title)}</div>
+            <div style="margin-top:4px; white-space:pre-line;">${esc(activeEntry.body)}</div>
+          </div>
+          <div style="background:var(--en-bg); padding:12px; border-radius:12px; border:1px solid var(--en);">
+            <div class="muted" style="font-size:12px; color:var(--en); font-weight:700; margin-bottom:4px;">✨ 이렇게 바꾸면 더 생생해져요 (비교 예시)</div>
+            <div style="font-size:13.5px; color:var(--muted); margin-bottom:4px;">바꾸기 전: "${esc(coach.beforeSample)}"</div>
+            <div style="font-size:14.5px; font-weight:600;">바꾼 후: "${esc(coach.afterSample)}"</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-weight:700; font-size:14px; margin-bottom:6px;">💡 이런 내용을 더 추가했으면 좋겠어요!</div>
+          <ul class="tip-list">${coach.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="btn btn-en btn-sm" style="text-decoration:none;" href="prompt:우리집 공부방에서 ${esc(activeProfile)} 님이 방금 쓴 일기를 더 생생하게 다듬고 비교해 줘.">✨ 피클에게 내 일기 직접 다듬어 달라고 하기</a>
+        </div>
+      </div>
+    ` : ''}
+
+    ${diaries.length > 0 ? `
+      <div class="card">
+        <h3 class="card-title">📒 저장된 일기 (${diaries.length}편)</h3>
+        ${diaries.map(d => `
+          <div class="unit-item" onclick="diarySelectedId='${d.id}'; render();" style="${activeEntry && activeEntry.id===d.id ? 'border-color:var(--kh);' : ''}">
+            <div class="unit-no" style="background:var(--surface-2); font-size:18px;">${d.mood}</div>
+            <div class="unit-meta">
+              <h4>${esc(d.title || '제목 없는 일기')}</h4>
+              <div class="muted">${esc(d.date)} · ${esc(d.body.slice(0, 32))}${d.body.length>32?'…':''}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+
+function saveDiary() {
+  const title = (document.getElementById('diaryTitle')?.value || '').trim() || '오늘의 일기';
+  const body = (document.getElementById('diaryBody')?.value || '').trim();
+  if (!body) return;
+  const diaries = getJSON('diaries', []);
+  const entry = {
+    id: 'd_' + Date.now(),
+    date: todayStr(),
+    mood: diaryDraftMood,
+    title,
+    body
+  };
+  diaries.unshift(entry);
+  setJSON('diaries', diaries);
+  diarySelectedId = entry.id;
+  const newStamps = getJSON('stamps', 0) + 1;
+  setJSON('stamps', newStamps);
+  if (newStamps % 10 === 0) setJSON('coupons', getJSON('coupons', 0) + 1);
+  markStudyDay();
+  render();
+}
+
+// --- PLANNER & VACATION SCHEDULE ---
+const DEFAULT_VAC_PLAN = [
+  { time: '08:00 ~ 09:00', act: '기상 · 세수 · 아침 식사' },
+  { time: '09:00 ~ 10:30', act: '우리집 공부방 10분 퀴즈 · 숙제' },
+  { time: '10:30 ~ 12:00', act: '독서 · 자유 놀이 시간' },
+  { time: '12:00 ~ 13:30', act: '점심 식사 · 휴식' },
+  { time: '13:30 ~ 16:00', act: '오후 활동 · 운동 · 체험' },
+  { time: '16:00 ~ 18:00', act: '영어 단어/문장 복습 · 정리' },
+  { time: '18:00 ~ 20:00', act: '저녁 식사 · 가족과 대화' },
+  { time: '20:00 ~ 21:30', act: '오늘의 일기 쓰기 · 내일 준비 · 취침' },
+];
+
+function renderPlanner(root) {
+  const todos = getJSON('plan_todos', []);
+  const doneCnt = todos.filter(t => t.done).length;
+  const vac = getJSON('vac_plan', DEFAULT_VAC_PLAN);
+
+  root.innerHTML = `
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <div>
+          <h2 class="title-font" style="margin:0;">📅 ${esc(activeProfile)} 님의 오늘 플래너</h2>
+          <div class="muted">${todayStr()} · 완료 ${doneCnt} / ${todos.length}</div>
+        </div>
+        ${todos.length === 0 ? `<button class="btn btn-ghost btn-sm" onclick="fillStarterTodos()">✨ 추천 할 일 넣기</button>` : ''}
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <select id="todoSlot" class="input" style="width:92px; flex-shrink:0;">
+          <option value="오전">오전</option>
+          <option value="오후">오후</option>
+          <option value="저녁">저녁</option>
+        </select>
+        <input id="todoInput" class="input" type="text" placeholder="오늘 할 일을 적어 보세요" onkeydown="if(event.key==='Enter') addTodo()">
+        <button class="btn btn-primary" onclick="addTodo()" style="flex-shrink:0;">추가</button>
+      </div>
+      ${todos.length === 0 ? `<div class="muted" style="text-align:center; padding:14px 0;">아직 오늘 할 일이 없어요. 위 칸에 추가하거나 '추천 할 일 넣기'를 눌러 보세요!</div>` : `
+        <div>
+          ${todos.map((t, i) => `
+            <div class="unit-item" style="margin-bottom:8px; padding:11px 13px;">
+              <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;" onclick="toggleTodo(${i})">
+                <span style="font-size:20px;">${t.done ? '✅' : '⬜'}</span>
+                <span class="stamp">${esc(t.slot)}</span>
+                <span style="font-weight:600; ${t.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${esc(t.text)}</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="removeTodo(${i})">삭제</button>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <div>
+          <h3 class="card-title" style="margin:0;">🏖️ 방학 하루 계획표</h3>
+          <div class="muted">시간대별 활동을 내 생활에 맞게 바로 고쳐 저장할 수 있어요.</div>
+        </div>
+        <button class="btn btn-en btn-sm" onclick="saveVacPlan()">💾 계획표 저장</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${vac.map((row, idx) => `
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input class="input mono vac-time" data-idx="${idx}" value="${esc(row.time)}" style="width:132px; font-size:12.5px; flex-shrink:0;">
+            <input class="input vac-act" data-idx="${idx}" value="${esc(row.act)}" style="font-size:14px;">
+          </div>
+        `).join('')}
+      </div>
+      <div id="vacSavedMsg" class="muted" style="margin-top:8px; color:var(--ok); font-weight:700;"></div>
+    </div>
+  `;
+}
+
+function fillStarterTodos() {
+  setJSON('plan_todos', [
+    { slot: '오전', text: '한국사 또는 영어 문법 1단원 풀기', done: false },
+    { slot: '오후', text: '영어 단어 10개 소리 내어 읽기', done: false },
+    { slot: '저녁', text: '오늘의 일기 3줄 이상 쓰기', done: false },
+  ]);
+  render();
+}
+function addTodo() {
+  const slot = document.getElementById('todoSlot')?.value || '오전';
+  const inp = document.getElementById('todoInput');
+  const text = (inp?.value || '').trim();
+  if (!text) return;
+  const todos = getJSON('plan_todos', []);
+  todos.push({ slot, text, done: false });
+  setJSON('plan_todos', todos);
+  inp.value = '';
+  markStudyDay();
+  render();
+}
+function toggleTodo(i) {
+  const todos = getJSON('plan_todos', []);
+  if (!todos[i]) return;
+  todos[i].done = !todos[i].done;
+  setJSON('plan_todos', todos);
+  markStudyDay();
+  render();
+}
+function removeTodo(i) {
+  const todos = getJSON('plan_todos', []);
+  todos.splice(i, 1);
+  setJSON('plan_todos', todos);
+  render();
+}
+function saveVacPlan() {
+  const times = Array.from(document.querySelectorAll('.vac-time'));
+  const acts = Array.from(document.querySelectorAll('.vac-act'));
+  const updated = times.map((el, i) => ({
+    time: el.value.trim(),
+    act: (acts[i]?.value || '').trim()
+  })).filter(x => x.time || x.act);
+  setJSON('vac_plan', updated);
+  const msg = document.getElementById('vacSavedMsg');
+  if (msg) msg.textContent = `✅ ${activeProfile} 님의 방학 계획표가 저장됐어요!`;
+}
+
+// --- WRONG ANSWER AUTO-REPEAT TAB ---
+function renderWrongTab(root) {
+  const list = getWrongs();
+  if (list.length === 0) {
+    root.innerHTML = `
+      <div class="card" style="text-align:center; padding:36px 20px;">
+        <div style="font-size:40px; margin-bottom:8px;">🎉</div>
+        <h2 class="title-font" style="margin:0 0 6px;">틀린 문제가 하나도 없어요!</h2>
+        <p class="muted">퀴즈를 풀다 틀리면 여기에 자동으로 모여서 맞힐 때까지 계속 볼 수 있어요.</p>
+      </div>
+    `;
+    return;
+  }
+  root.innerHTML = `
+    <div class="card" style="margin-bottom:12px; border-color:var(--danger); background:var(--danger-bg);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <h2 class="title-font" style="margin:0; color:var(--danger);">🔁 오답 ${list.length}문제 집중 반복</h2>
+          <div class="muted">여기서 맞힌 문제는 오답 노트에서 자동으로 졸업해요!</div>
+        </div>
+        <button class="btn btn-danger" onclick="startWrongQuiz()">🔥 오답 전체 다시 풀기</button>
+      </div>
+    </div>
+    ${list.map(w => `
+      <div class="card" style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="stamp" style="background:var(--danger-bg); color:var(--danger);">${esc(w.label)} · ${w.count}번 틀림</span>
+          <button class="btn btn-ghost btn-sm" onclick="resolveWrong('${esc(w.id)}'); render();">이해했어요(삭제)</button>
+        </div>
+        <div style="font-weight:700; margin-bottom:6px;">${esc(w.q)}</div>
+        <div class="muted">정답: <strong style="color:var(--ok);">${esc(w.ansText)}</strong></div>
+        ${w.why ? `<div class="muted" style="margin-top:4px;">💡 ${esc(w.why)}</div>` : ''}
+      </div>
+    `).join('')}
+  `;
+}
+function startWrongQuiz() {
+  const list = getWrongs();
+  if (!list.length) return;
+  startQuiz('🔥 틀린 문제 다시 풀기', list.map(x => ({ ...x, isWrongReview: true })), null, 'var(--danger)');
+}
+
+// --- DAILY MIX ---
+function startDailyMix() {
+  const qs = [];
+  const khPool = shuffle(D.kh.final).slice(0, 3);
+  khPool.forEach((f, i) => qs.push({ id:`mix_kh_${i}_${f.q.slice(0,8)}`, subj:'kh', label:'한국사', kind:'mc', q:f.q, opts:f.opts, ans:f.ans, why:f.why }));
+  const enPool = shuffle(D.en.final.filter(x => x.opts && x.opts.length)).slice(0, 2);
+  enPool.forEach(f => qs.push({ id:`en_fin_${f.no}`, subj:'en', label:'영문법', kind:'mc', q:f.q, opts:f.opts, ans:f.ans_idx, why:f.why }));
+  shuffle([...D.vocab]).slice(0, 2).forEach(v => {
+    const dist = shuffle(D.vocab.filter(x => x.w !== v.w)).slice(0, 3).map(x => x.mean);
+    const opts = shuffle([v.mean, ...dist]);
+    qs.push({ id:`voc_${v.w}`, subj:'vocab', label:'영어 단어', kind:'mc', q:`'${v.w}' 의 뜻은?`, opts, ans:opts.indexOf(v.mean), why:`${v.w} = ${v.mean}` });
+  });
+  shuffle([...D.saja.step1]).slice(0, 2).forEach(s => {
+    const dist = shuffle(D.saja.step1.filter(x => x.hs !== s.hs)).slice(0, 3).map(x => `${x.rd}(${x.hs})`);
+    const target = `${s.rd}(${s.hs})`;
+    const opts = shuffle([target, ...dist]);
+    qs.push({ id:`saja_${s.hs}`, subj:'saja', label:'사자성어', kind:'mc', q:`"${s.mean}"에 맞는 사자성어는?`, opts, ans:opts.indexOf(target), why:`${s.hs}(${s.rd})` });
+  });
+  shuffle([...D.sokdam]).slice(0, 1).forEach(s => {
+    const dist = shuffle(D.sokdam.filter(x => x.p !== s.p)).slice(0, 3).map(x => x.p);
+    const opts = shuffle([s.p, ...dist]);
+    qs.push({ id:`sok_${s.p}`, subj:'sokdam', label:'속담', kind:'mc', q:`"${s.m}"에 맞는 속담은?`, opts, ans:opts.indexOf(s.p), why:s.p });
+  });
+  startQuiz('⚡ 오늘의 10문제 종합 퀴즈', qs, null, 'var(--kh)');
+}
+
+// --- QUIZ ENGINE ---
+function startQuiz(title, qs, saveKey, color) {
+  quizState = { title, qs, idx: 0, score: 0, answered: false, lastOk: false, saveKey, color };
+  render();
+}
+function renderQuiz(root) {
+  const s = quizState;
+  if (s.idx >= s.qs.length) {
+    // Finished
+    if (s.saveKey) {
+      const prev = getJSON(s.saveKey, { best: 0, total: s.qs.length, attempts: 0, done: false });
+      const best = Math.max(prev.best || 0, s.score);
+      const done = prev.done || (s.score >= Math.ceil(s.qs.length * 0.7));
+      setJSON(s.saveKey, { best, total: s.qs.length, attempts: (prev.attempts || 0) + 1, done });
+    }
+    if (!s.stampGiven) {
+      s.stampGiven = true;
+      const newStamps = getJSON('stamps', 0) + 1;
+      setJSON('stamps', newStamps);
+      if (newStamps % 10 === 0) {
+        setJSON('coupons', getJSON('coupons', 0) + 1);
+        s.earnedCoupon = true;
+      }
+    }
+    markStudyDay();
+    const wrongsLeft = getWrongs().length;
+    root.innerHTML = `
+      <div class="quiz-box" style="text-align:center; padding:28px 18px;">
+        <div style="font-size:44px; margin-bottom:8px;">${s.earnedCoupon ? '🎁' : (s.score === s.qs.length ? '🏆' : (s.score >= s.qs.length*0.7 ? '🎉' : '💪'))}</div>
+        <h2 class="title-font" style="margin:0 0 6px;">${esc(s.title)} 완료!</h2>
+        <div class="praise-toast" style="margin:10px 0;">${pickPraise()} 칭찬 도장 +1개! ${s.earnedCoupon ? '🎉 도장 10개 달성! 보상 쿠폰 1장을 받았어요!' : ''}</div>
+        <div class="mono" style="font-size:28px; font-weight:800; color:${s.color}; margin:10px 0;">${s.score} / ${s.qs.length}</div>
+        <p class="muted">${wrongsLeft > 0 ? `틀린 문제는 자동으로 오답 노트에 담겼어요 (현재 오답 ${wrongsLeft}개)` : '모든 문제를 완벽하게 해결했어요!'}</p>
+        <div style="display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="quizState=null; render();">목록으로</button>
+          ${wrongsLeft > 0 ? `<button class="btn btn-danger" onclick="quizState=null; goTab('wrong');">🔁 오답 바로 다시 풀기</button>` : ''}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const q = s.qs[s.idx];
+  let bodyHtml = '';
+  if (q.kind === 'ox') {
+    bodyHtml = `
+      <div class="ox-row">
+        <button class="ox-btn ${s.answered ? (q.ans==='O'?'correct':(s.picked==='O'?'wrong':'')) : ''}" onclick="answerQuiz('O')">O</button>
+        <button class="ox-btn ${s.answered ? (q.ans==='X'?'correct':(s.picked==='X'?'wrong':'')) : ''}" onclick="answerQuiz('X')">X</button>
+      </div>
+    `;
+  } else if (q.kind === 'text') {
+    bodyHtml = `
+      <div style="display:flex; gap:8px;">
+        <input id="textAnsInput" class="input" type="text" placeholder="바른 문장을 입력해 보세요" ${s.answered?'disabled':''} onkeydown="if(event.key==='Enter') answerTextQuiz()">
+        ${!s.answered ? `<button class="btn btn-en" onclick="answerTextQuiz()" style="flex-shrink:0;">확인</button>` : ''}
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <div class="opt-list">
+        ${q.opts.map((opt, oi) => {
+          let cls = '';
+          if (s.answered) {
+            if (oi === q.ans) cls = 'correct';
+            else if (oi === s.picked) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" onclick="answerQuiz(${oi})">${oi+1}. ${esc(opt)}</button>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  root.innerHTML = `
+    <div class="quiz-box">
+      <div class="q-header">
+        <span>${esc(s.title)}</span>
+        <span class="mono">${s.idx+1} / ${s.qs.length}</span>
+      </div>
+      <div class="q-text" style="white-space:pre-line;">${esc(q.q)}</div>
+      ${bodyHtml}
+      ${s.answered ? `
+        <div class="feedback ${s.lastOk ? 'ok' : 'bad'}">
+          <strong>${s.lastOk ? `⭕ ${pickPraise()}` : '❌ 아쉬워요! 오답 노트에 저장됐어요.'}</strong>
+          ${q.why ? `<div style="margin-top:4px;">${esc(q.why)}</div>` : ''}
+        </div>
+        <div style="margin-top:14px; text-align:right;">
+          <button class="btn btn-primary" onclick="nextQuiz()">${s.idx+1 < s.qs.length ? '다음 문제 ▶' : '결과 보기'}</button>
+        </div>
+      ` : ''}
+      <div style="margin-top:14px;">
+        <button class="btn btn-ghost btn-sm" onclick="quizState=null; render();">그만 풀기</button>
+      </div>
+    </div>
+  `;
+}
+
+function answerQuiz(pick) {
+  const s = quizState;
+  if (s.answered) return;
+  const q = s.qs[s.idx];
+  s.answered = true;
+  s.picked = pick;
+  const isOk = (pick === q.ans);
+  s.lastOk = isOk;
+  if (isOk) {
+    s.score++;
+    if (q.isWrongReview) resolveWrong(q.id);
+  } else {
+    const ansText = q.kind === 'ox' ? q.ans : (q.opts ? q.opts[q.ans] : q.ansText);
+    addWrong({ ...q, ansText });
+  }
+  markStudyDay();
+  render();
+}
+
+function answerTextQuiz() {
+  const s = quizState;
+  if (s.answered) return;
+  const q = s.qs[s.idx];
+  const val = (document.getElementById('textAnsInput')?.value || '').trim().toLowerCase().replace(/[.’']/g, "'");
+  const target = (q.ansText || '').trim().toLowerCase().replace(/[.’']/g, "'");
+  s.answered = true;
+  const isOk = val === target || val.replace(/\.$/, '') === target.replace(/\.$/, '');
+  s.lastOk = isOk;
+  if (isOk) {
+    s.score++;
+    if (q.isWrongReview) resolveWrong(q.id);
+  } else {
+    addWrong({ ...q, ansText: q.ansText });
+  }
+  markStudyDay();
+  render();
+}
+
+function nextQuiz() {
+  quizState.idx++;
+  quizState.answered = false;
+  quizState.picked = null;
+  render();
+}
+
+// --- RECORD TAB ---
+function renderRecord(root) {
+  const days = getJSON('days', []);
+  const wrongs = getWrongs();
+  const khDone = D.kh.units.filter(u => getJSON(`kh_u${u.id}`, {}).done).length;
+  const enDone = D.en.units.filter(u => getJSON(`en_u${u.id}`, {}).done).length;
+  const vDone = getJSON('vocab_done', []).length;
+  const sDone = getJSON('saja_done', []).length;
+  const pDone = getJSON('sokdam_done', []).length;
+
+  root.innerHTML = `
+    <div class="card" style="margin-bottom:12px;">
+      <h2 class="title-font" style="margin:0 0 6px;">🏆 ${esc(activeProfile)} 님의 공부 기록</h2>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="card" style="background:var(--surface-2); box-shadow:none;">
+          <div class="muted">공부한 날</div>
+          <div class="mono" style="font-size:24px; font-weight:800;">${days.length}일</div>
+        </div>
+        <div class="card" style="background:var(--surface-2); box-shadow:none;">
+          <div class="muted">남은 오답</div>
+          <div class="mono" style="font-size:24px; font-weight:800; color:var(--danger);">${wrongs.length}개</div>
+        </div>
+      </div>
+      <ul class="tip-list" style="margin-top:14px;">
+        <li>🏛️ 한국사: ${khDone} / 8 단원 완료</li>
+        <li>🔤 영어 문법: ${enDone} / 8 단원 완료</li>
+        <li>📖 영어 단어: ${vDone} / ${D.vocab.length} 단어 외움</li>
+        <li>🏮 사자성어: ${sDone} / 300 개 익힘</li>
+        <li>💬 속담: ${pDone} / ${D.sokdam.length} 개 익힘</li>
+      </ul>
+      <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="openProfileModal()">👤 다른 사람으로 바꾸기</button>
+      </div>
+    </div>
+  `;
+}
+
+function useCoupon() {
+  const c = getJSON('coupons', 0);
+  if (c <= 0) return;
+  setJSON('coupons', c - 1);
+  setJSON('coupons_used', getJSON('coupons_used', 0) + 1);
+  render();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+render();
+</script>
+</body>
+</html>
