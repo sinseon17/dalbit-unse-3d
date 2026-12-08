@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
         errorPanel.setVisibility(View.GONE);
 
         if (!isOnline()) {
-            openOffline(false);
+            openOffline(true);
             return;
         }
 
@@ -300,7 +300,7 @@ public class MainActivity extends Activity {
         if (isOnline()) {
             showError();
         } else {
-            openOffline(false);
+            openOffline(true);
         }
     }
 

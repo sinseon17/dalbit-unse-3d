@@ -8,5 +8,5 @@
     <string name="open_offline">저장된 화면 보기</string>
     <string name="exit_hint">한 번 더 누르면 앱을 닫아요</string>
     <string name="no_app_for_link">이 링크를 열 수 있는 앱이 없어요</string>
-    <string name="offline_toast">오프라인 저장 화면입니다. 새 공고는 인터넷 연결 후 받아요.</string>
+    <string name="offline_toast">오프라인 저장 화면이에요. 마지막으로 저장된 공고라서, 새 공고는 인터넷 연결 후에 받아요.</string>
 </resources>
