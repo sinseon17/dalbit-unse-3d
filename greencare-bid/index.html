@@ -516,6 +516,66 @@
       color: #ffffff;
     }
 
+    /* 추천금액 계산기 */
+    .calc-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .calc-panel.active {
+      display: block;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .calc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .calc-table th, .calc-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+    }
+
+    .calc-table th:first-child, .calc-table td:first-child {
+      text-align: left;
+    }
+
+    .calc-table tr.mid {
+      background: var(--accent-soft);
+      font-weight: 800;
+    }
+
+    .calc-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     .empty {
       text-align: center;
       padding: 36px 16px;
@@ -639,11 +699,50 @@
         <button class="tab-btn" data-filter="planned">입찰 예정</button>
         <button class="tab-btn" data-filter="submitted">투찰 완료</button>
         <button class="tab-btn" data-filter="result">개찰 결과</button>
+        <button class="tab-btn" data-filter="calc">🧮 추천금액 계산</button>
       </div>
       <button class="add-btn" id="openAddModal">+ 공고 추가</button>
     </div>
 
     <main class="bid-list" id="bidList"></main>
+
+    <section class="calc-panel" id="calcPanel">
+      <h2 style="margin:0 0 6px;font-size:17px;font-weight:800;">🧮 사정율별 투찰 추천금액 계산기</h2>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">산식: ((기초금액 × 사정율) - A금액) × 낙찰하한율 + A금액</p>
+      <div class="calc-grid">
+        <div class="field" style="margin:0;">
+          <label>기초금액 (원)</label>
+          <input type="number" id="cBase" class="mono" value="215400000" inputmode="numeric" />
+        </div>
+        <div class="field" style="margin:0;">
+          <label>A금액 (국민건강·연금 등, 없으면 0)</label>
+          <input type="number" id="cA" class="mono" value="0" inputmode="numeric" />
+        </div>
+        <div class="field" style="margin:0;">
+          <label>낙찰하한율 (%)</label>
+          <input type="number" step="0.001" id="cRate" class="mono" value="89.995" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="preset-row">
+        <button class="btn-sm" type="button" data-rate="89.995">89.995% (용역 5억↓)</button>
+        <button class="btn-sm" type="button" data-rate="87.995">87.995% (용역 5억↑)</button>
+        <button class="btn-sm" type="button" data-rate="88.000">88.000% (소액수의)</button>
+        <button class="btn-sm" type="button" data-rate="87.745">87.745% (일반)</button>
+      </div>
+      <div class="calc-scroll">
+        <table class="calc-table">
+          <thead>
+            <tr>
+              <th>예상 사정율</th>
+              <th>예정가격 (예가)</th>
+              <th>계산 투찰금액</th>
+            </tr>
+          </thead>
+          <tbody id="calcBody"></tbody>
+        </table>
+      </div>
+      <p style="margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6;">예상 사정율은 추정치예요. 복수예비가격 추첨 결과에 따라 달라집니다.</p>
+    </section>
 
     <p class="footer-note">
       버튼을 누르면 요청 문구가 복사돼요 · 피클 앱에 붙여넣어 쓰세요<br />
@@ -811,7 +910,55 @@
       localStorage.setItem('bid_' + bid.id, JSON.stringify(bid));
     }
 
+    /* ── 사정율별 추천금액 계산기 ── */
+    function renderCalc() {
+      const base = Number(document.getElementById('cBase').value) || 0;
+      const aVal = Number(document.getElementById('cA').value) || 0;
+      const rate = (Number(document.getElementById('cRate').value) || 0) / 100;
+      const rates = [99.4, 99.5, 99.6, 99.7, 99.8, 99.9, 100.0, 100.1, 100.2, 100.3, 100.4];
+      const tbody = document.getElementById('calcBody');
+      tbody.innerHTML = rates.map(r => {
+        const yega = Math.round(base * (r / 100));
+        const bidAmt = Math.round(((yega - aVal) * rate) + aVal);
+        const cls = (r === 99.7 || r === 100.0) ? 'mid' : '';
+        return `<tr class="${cls}">
+          <td class="mono">${r.toFixed(1)}%</td>
+          <td class="mono">${yega.toLocaleString('ko-KR')}원</td>
+          <td class="mono">${bidAmt.toLocaleString('ko-KR')}원</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function setRate(val) {
+      document.getElementById('cRate').value = val;
+      renderCalc();
+    }
+
+    function openCalcWith(baseStr) {
+      const num = Number(String(baseStr || '').replace(/[^0-9]/g, ''));
+      if (num > 0) document.getElementById('cBase').value = num;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'calc'));
+      currentFilter = 'calc';
+      render();
+    }
+
+    ['cBase', 'cA', 'cRate'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', renderCalc);
+    });
+
     function render() {
+      const listEl = document.getElementById('bidList');
+      const calcEl = document.getElementById('calcPanel');
+      if (currentFilter === 'calc') {
+        listEl.style.display = 'none';
+        if (calcEl) calcEl.classList.add('active');
+        renderCalc();
+        return;
+      }
+      listEl.style.display = '';
+      if (calcEl) calcEl.classList.remove('active');
+
       const bids = loadBids();
       const plannedCount = bids.filter(b => b.status === 'planned').length;
       const submittedCount = bids.filter(b => b.status === 'submitted').length;
@@ -829,13 +976,13 @@
         return true;
       });
 
-      const listEl = document.getElementById('bidList');
+      const listEl2 = document.getElementById('bidList');
       if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="empty">이 상태에 해당하는 공고가 없어요.</div>';
+        listEl2.innerHTML = '<div class="empty">이 상태에 해당하는 공고가 없어요.</div>';
         return;
       }
 
-      listEl.innerHTML = filtered.map(b => {
+      listEl2.innerHTML = filtered.map(b => {
         const st = STATUS_LABEL[b.status] || STATUS_LABEL.planned;
         const cardCls = b.status === 'submitted' ? 'submitted' : (b.status === 'planned' ? 'urgent' : (b.status === 'cancelled' ? 'cancelled' : ''));
         const planPrompt = `그린케어 입찰 관리 앱에 있는 '${b.title}' (${b.no || ''}) 나라장터 입찰 준비해 주세요.`;
@@ -868,6 +1015,7 @@
             ${b.memo ? `<div class="memo-box">${escapeHtml(b.memo)}</div>` : ''}
             <div class="card-actions">
               <button class="btn-sm primary" type="button" onclick="openEdit('${escapeAttr(b.id)}')">상태·금액 수정</button>
+              ${b.basePrice && /[0-9]/.test(b.basePrice) ? `<button class="btn-sm" type="button" data-calc="${escapeHtml(b.basePrice)}">🧮 금액 계산</button>` : ''}
               ${b.status === 'planned' ? `<button class="btn-sm" type="button" data-prompt="${escapeHtml(planPrompt)}">입찰 요청</button>` : ''}
               ${b.status === 'submitted' ? `<button class="btn-sm" type="button" data-prompt="${escapeHtml(openPrompt)}">개찰 확인</button>` : ''}
             </div>
@@ -1023,6 +1171,20 @@
         showToast('복사가 막혔어요. 버튼을 길게 눌러 \'복사\'를 선택해 주세요.');
       }
       if (navigator.vibrate) { try { navigator.vibrate(18); } catch (_) {} }
+    });
+
+    /* ── 금액 계산기: 하한율 프리셋과 카드의 '금액 계산' 버튼 ── */
+    document.addEventListener('click', (e) => {
+      const rateBtn = e.target.closest('[data-rate]');
+      if (rateBtn) {
+        setRate(Number(rateBtn.getAttribute('data-rate')));
+        return;
+      }
+      const calcBtn = e.target.closest('[data-calc]');
+      if (calcBtn) {
+        openCalcWith(calcBtn.getAttribute('data-calc'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     });
 
     /* ── 앱 설치 버튼 ── */
