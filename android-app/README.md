@@ -27,3 +27,10 @@ cd android-app
 
 웹 페이지가 크게 바뀌면 `app/src/main/assets/offline/` 의 `index.html`·`manifest.json`·`icons/` 를
 `greencare-bid/` 폴더 내용으로 다시 복사해 두면 된다(앱을 다시 빌드할 때만 필요).
+
+## CI 워크플로 파일
+
+`android-app/ci/greencare-apk.yml` 은 GitHub Actions 빌드 정의입니다.
+Pickle의 GitHub 연결에 워크플로 쓰기 권한이 없어 `.github/workflows/` 로 바로 올리지 못했으므로,
+사용자가 앱의 GitHub 연결 설정에서 Actions 권한을 켠 뒤 `.github/workflows/greencare-apk.yml` 로 옮기면
+Actions 탭에서 수동 실행(Build GreenCare Bid APK)으로 APK를 만들 수 있습니다.
