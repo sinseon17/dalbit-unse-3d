@@ -58,6 +58,8 @@ public class MainActivity extends Activity {
 
     private boolean pageLoaded = false;
     private boolean showingOffline = false;
+    /** 이번에 불러온 화면 본문이 실패했는지(실패 뒤에 오는 onPageFinished·진행률 100% 를 무시한다). */
+    private boolean mainFrameFailed = false;
     private long lastLoadedAt = 0L;
     private long lastBackPressedAt = 0L;
 
@@ -92,6 +94,7 @@ public class MainActivity extends Activity {
 
     private void loadFresh(boolean fromPull) {
         showingOffline = false;
+        mainFrameFailed = false;
         pageLoaded = false;
         errorPanel.setVisibility(View.GONE);
 
@@ -117,6 +120,7 @@ public class MainActivity extends Activity {
 
     private void openOffline(boolean tellUser) {
         showingOffline = true;
+        mainFrameFailed = false;
         pageLoaded = false;
         errorPanel.setVisibility(View.GONE);
         splashPanel.setVisibility(View.VISIBLE);
@@ -210,7 +214,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (!pageLoaded) showLoadedPage();
+                if (!pageLoaded && !mainFrameFailed) showLoadedPage();
             }
 
             @Override
@@ -241,7 +245,7 @@ public class MainActivity extends Activity {
                 if (progressBar != null && !pageLoaded) {
                     progressBar.setProgress(newProgress);
                 }
-                if (newProgress >= 100 && !pageLoaded) {
+                if (newProgress >= 100 && !pageLoaded && !mainFrameFailed) {
                     showLoadedPage();
                 }
             }
@@ -297,6 +301,7 @@ public class MainActivity extends Activity {
     /** 화면 본문을 못 받았을 때: 인터넷이 없으면 저장 화면, 있으면 오류 안내. */
     private void handleMainFrameError() {
         if (showingOffline) return;
+        mainFrameFailed = true;
         if (isOnline()) {
             showError();
         } else {
