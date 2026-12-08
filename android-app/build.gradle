@@ -1,0 +1,4 @@
+// 그린케어 입찰 관리 — Android 앱 (WebView 껍데기 + 오프라인 저장 화면)
+plugins {
+    id 'com.android.application' version '8.13.2' apply false
+}
